@@ -1,0 +1,19 @@
+partdown 3
+part "圆头螺丝" {
+  material "1018 steel"
+  color "#26262a"
+  bought
+  param d = 3 mm in 2..5 mm "直径"
+  param length = 12 mm in 4..22 mm "长度"
+  designation "M{d:mm} × {length:mm} 十字圆头螺丝"
+  // 头
+  sketch head_plan on xy { outline = circle(d: 1.85 * d) }
+  head = extrude(head_plan, 0.7 * d)
+  soft = fillet(edges(head.top, head.sides), 0.35 * d)
+  // 十字槽
+  sketch cross_plan on head.top { cross = rect(d, 0.25 * d) + rect(0.25 * d, d) }
+  cross = cut(cross_plan, depth: 0.35 * d)
+  sketch rod_plan on xy { outline = circle(d: d) }
+  rod = extrude(rod_plan, length, down: true)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

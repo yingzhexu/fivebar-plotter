@@ -1,0 +1,23 @@
+partdown 3
+part "锁笔环" {
+  material "PLA"
+  color "#ee7a2b"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  param outer = 26 mm in 25..30 mm "外径"
+  param bore = 19.1 mm "内孔"
+  param high = 10.4 mm in 10..13 mm "高度"
+  sketch plan on xy { ring = circle(d: outer) + rect(12 mm, 14 mm, center: [0, -10 mm], corner: 2 mm) - circle(d: bore) }
+  body = extrude(plan, high)
+  soft = chamfer(edges(body.top, body.sides), 0.8 mm)
+  // 锁笔螺丝 M4
+  sketch screw_plan on xz(22 mm) { hole = circle(d: 4.4 mm, center: [0, 5.2 mm]) }
+  screw_hole = cut(screw_plan, depth: 20 mm)
+  // 从上面塞进去的 M4 螺母
+  sketch nut_plan on body.top { slot = rect(7.3 mm, 3.6 mm, center: [0, -13.4 mm]) }
+  nut_slot = cut(nut_plan, depth: 9.3 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame screw_seat = place(origin: [0, -17 mm, 5.2 mm], z: [0, -1, 0], x: [1, 0, 0])
+  frame nut_seat = place(origin: [0, -11.8 mm, 5.2 mm], z: [0, -1, 0], x: [0, 0, 1])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

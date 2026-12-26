@@ -1,0 +1,31 @@
+partdown 3
+part "舵机罩" {
+  material "PLA"
+  color "#f3f2ee"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+  param high = 21 mm in 20..26 mm "高度"
+  param wall = 1.6 mm in 1.2..2.4 mm "壁厚"
+  // 外形
+  sketch plan on xy { outline = rect(102 mm, 44 mm, center: [0, 8 mm], corner: 9 mm) }
+  body = extrude(plan, high)
+  soft = fillet(edges(body.top, body.sides), 5 mm)
+  hollow = shell(open: body.bottom, wall: wall)
+  // 固定柱，螺丝从平台下面拧上来
+  sketch post_plan on xy { posts = circle(d: 11 mm, center: [-20 mm, 8 mm]) + circle(d: 11 mm, center: [20 mm, 8 mm]) }
+  posts = extrude(post_plan, high - 1 mm)
+  post_holes = hole(posts.bottom, at: [[-20 mm, 8 mm, 0], [20 mm, 8 mm, 0]], d: 3.3 mm, depth: 10 mm)
+  // why: 尖头让螺母能推到螺丝正中
+  sketch nut_plan on xy(6.6 mm) { nuts = polygon([[-22.9 mm, 14.5 mm], [-17.1 mm, 14.5 mm], [-17.1 mm, 6.33 mm], [-20 mm, 4.65 mm], [-22.9 mm, 6.33 mm]]) + polygon([[17.1 mm, 14.5 mm], [22.9 mm, 14.5 mm], [22.9 mm, 6.33 mm], [20 mm, 4.65 mm], [17.1 mm, 6.33 mm]]) }
+  nut_slots = cut(nut_plan, depth: 2.8 mm)
+  // why: 这一面朝下印，槽顶是悬空的。分两层 0.2 mm 搭桥，孔边的线两头都有支撑，不会垂丝堵孔
+  sketch post_step1 on xy(3.8 mm) { gap = repeat(rect(5.8 mm, 3.3 mm), at: [[-20 mm, 8 mm], [20 mm, 8 mm]]) }
+  post_bridge1 = cut(post_step1, depth: 0.2 mm)
+  sketch post_step2 on xy(3.6 mm) { gap = repeat(rect(3.3 mm, 3.3 mm), at: [[-20 mm, 8 mm], [20 mm, 8 mm]]) }
+  post_bridge2 = cut(post_step2, depth: 0.2 mm)
+  // 后面出线口
+  sketch wire_plan on xz(-24 mm) { gap = rect(40 mm, 14 mm, center: [0, 0], corner: 3 mm) }
+  wire_gap = cut(wire_plan, depth: 10 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

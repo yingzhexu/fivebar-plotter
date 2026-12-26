@@ -1,0 +1,33 @@
+partdown 3
+part "可调笔套" {
+  material "PLA"
+  color "#2b2b2d"
+  made by print(walls: 4, infill: 100)
+  or made by print(process: "SLS"), material "PA12"
+  // why: 用户要能夹一般粗细的笔。V 形槽加一颗螺丝，7–12 mm 都贴得住，不用重印
+  // why: 只有 10 mm 的笔正好在转轴中心，其他粗细会沿 V 槽方向偏 0.707 ×（10 - 笔径），程序按笔径补偿
+  param ref_d = 10 mm "正好居中的笔径"
+  param max_d = 12 mm "最粗的笔"
+  param outer = 18.8 mm "笔套外径"
+  let tip_y = ref_d / 2 * sqrt(2)
+  let low = tip_y - max_d / 2 * sqrt(2)
+  // 底部法兰，后面的叉口卡住左从动臂，让笔套跟着左臂转
+  sketch flange_plan on xy(-2.2 mm) { outline = circle(d: 25 mm) + rect(7 mm, 14.4 mm, center: [-14 mm, 0], corner: 1 mm) }
+  flange = extrude(flange_plan, 2 mm)
+  sketch fork_plan on flange.top { fork = rect(3.4 mm, 2 mm, center: [-15.7 mm, 6.1 mm]) + rect(3.4 mm, 2 mm, center: [-15.7 mm, -6.1 mm]) }
+  fork = extrude(fork_plan, 2 mm)
+  sketch tube_plan on xy(-0.2 mm) { outline = circle(d: outer) }
+  tube = extrude(tube_plan, 16.7 mm)
+  // V 形笔槽
+  sketch bore_plan on xy(20 mm) {
+    room = circle(d: max_d + 0.6 mm, center: [0, low]) + polygon([[-6 mm, 6.2 mm], [6 mm, 6.2 mm], [6 mm, low], [-6 mm, low]])
+    vee = polygon([[tip_y - 6.2 mm, 6.2 mm], [6.2 mm - tip_y, 6.2 mm], [-9.5 mm, tip_y - 9.5 mm], [-9.5 mm, -9 mm], [9.5 mm, -9 mm], [9.5 mm, tip_y - 9.5 mm]])
+    outline = room & vee
+  }
+  bore = cut(bore_plan)
+  // 锁笔螺丝穿过的孔
+  sketch clamp_plan on xz(12 mm) { hole = circle(d: 4.6 mm, center: [0, 10.8 mm]) }
+  clamp = cut(clamp_plan, depth: 9 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(flange.bottom, at: [0, 0])
+}

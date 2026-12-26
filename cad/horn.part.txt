@@ -1,0 +1,23 @@
+partdown 3
+part "单臂白色舵盘" {
+  material "ABS"
+  color "#f4f4f0"
+  bought
+  designation "SG90 自带单臂舵盘"
+  // rough: 总长 21.5、臂厚 1.8–1.9、圆毂 7.1、毂高 5.1 是用户卡尺实测；两端宽度、孔位和背面凸出量是从照片估的
+  param reach = 17.95 mm "轴心到臂端"
+  param hub_d = 7.1 mm "圆毂直径"
+  param thick = 1.9 mm "臂厚"
+  param hub_h = 5.1 mm "圆毂总高"
+  param under = 1.6 mm in 1..2.1 mm "圆毂在背面凸出"
+  // 臂
+  sketch arm_plan on xy { outline = slot(from: [0, 0], to: [reach - 2.4 mm, 0], width: 6.9 mm, end_width: 4.8 mm) }
+  arm = extrude(arm_plan, thick)
+  // 套在输出轴上的圆毂
+  sketch hub_plan on xy(-under) { outline = circle(d: hub_d) }
+  hub = extrude(hub_plan, hub_h)
+  bore = hole(hub.top, at: [0, 0], d: 4.8 mm, depth: 3.2 mm)
+  screw_hole = hole(hub.bottom, at: [0, 0], d: 2.4 mm)
+  tip_hole = hole(arm.bottom, at: [12.8 mm, 0], d: 2.1 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

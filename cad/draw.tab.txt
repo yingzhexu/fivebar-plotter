@@ -1,0 +1,123 @@
+{
+ "title": "画爱心",
+ "about": "看连杆怎么带着笔画图、抬笔和落笔",
+ "show": "model",
+ "format": "4.156",
+ "headline": "绿框内 100 × 100 mm 能画",
+ "look": [
+  0.35,
+  -1,
+  1.15
+ ],
+ "let": {
+  "l1": "left_arm.length",
+  "l2": "left_rod.length",
+  "w": "max(0, min(1, (run - 0.08) / 0.84))",
+  "q": "360 deg * w",
+  "down": "max(0, min(1, min((run - 0.03) / 0.04, (0.97 - run) / 0.04)))",
+  "px": "2.45 mm * 16 * sin(q)^3",
+  "py": "122 mm - (2.45 mm * (13*cos(q) - 5*cos(2*q) - 2*cos(3*q) - cos(4*q)))",
+  "ol": "atan2(-(px + 36 mm), py) + acos((l1^2 + (sqrt((px + 36 mm)^2 + (py)^2))^2 - l2^2) / (2 * l1 * sqrt((px + 36 mm)^2 + (py)^2)))",
+  "or1": "atan2((px - 36 mm), py) + acos((l1^2 + (sqrt((px - 36 mm)^2 + (py)^2))^2 - l2^2) / (2 * l1 * sqrt((px - 36 mm)^2 + (py)^2)))",
+  "left": "-ol",
+  "right": "or1",
+  "lift": "105 deg * (1 - down)",
+  "up": "max(0 mm, (38 mm + py) * (cam.ecc * sin(lift - cam.lead) + sqrt((cam.disc_r + 3 mm)^2 - (cam.ecc * cos(lift - cam.lead))^2) - (sqrt((cam.disc_r + 3 mm)^2 - (cam.ecc * cos(cam.lead))^2) - cam.ecc * sin(cam.lead))) / 42 mm)"
+ },
+ "rows": [
+  {
+   "name": "绘画进度",
+   "slider": "run",
+   "range": [
+    0,
+    1
+   ],
+   "start": 0,
+   "loop": true
+  },
+  {
+   "name": "左舵机",
+   "value": "{left as angle:0}"
+  },
+  {
+   "name": "右舵机",
+   "value": "{right as angle:0}"
+  },
+  {
+   "name": "抬笔舵机",
+   "value": "{lift as angle:0}"
+  },
+  {
+   "name": "笔尖离纸",
+   "value": "{up as length:1}"
+  }
+ ],
+ "marks": [
+  {
+   "from": [
+    "-50 mm",
+    "-72 mm",
+    "0.3 mm"
+   ],
+   "to": [
+    "50 mm",
+    "-72 mm",
+    "0.3 mm"
+   ],
+   "color": "green",
+   "text": "{length as length}"
+  },
+  {
+   "from": [
+    "50 mm",
+    "-72 mm",
+    "0.3 mm"
+   ],
+   "to": [
+    "50 mm",
+    "-172 mm",
+    "0.3 mm"
+   ],
+   "color": "green",
+   "text": "{length as length}"
+  },
+  {
+   "from": [
+    "-50 mm",
+    "-172 mm",
+    "0.3 mm"
+   ],
+   "to": [
+    "50 mm",
+    "-172 mm",
+    "0.3 mm"
+   ],
+   "color": "green"
+  },
+  {
+   "from": [
+    "-50 mm",
+    "-72 mm",
+    "0.3 mm"
+   ],
+   "to": [
+    "-50 mm",
+    "-172 mm",
+    "0.3 mm"
+   ],
+   "color": "green"
+  }
+ ],
+ "flows": [
+  {
+   "path": [
+    "2.45 mm * 16 * sin(360 deg * t * w)^3",
+    "-122 mm + 2.45 mm * (13*cos(360 deg * t * w) - 5*cos(2*(360 deg * t * w)) - 2*cos(3*(360 deg * t * w)) - cos(4*(360 deg * t * w)))",
+    "0.4 mm"
+   ],
+   "speed": "60 mm/s",
+   "lines": 1,
+   "color": "#e0442e"
+  }
+ ]
+}

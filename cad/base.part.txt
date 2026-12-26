@@ -1,0 +1,77 @@
+partdown 3
+part "底座" {
+  material "PLA"
+  color "#4a4e55"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+  use servo = part("sg90.part")
+  use board = part("esp32.part")
+  // why: 板子朝下的针脚要插杜邦线：黑壳 14 mm，再留约 10 mm 给线转弯
+  param board_z = 31 mm in 30..32 mm "ESP32 板底高度"
+  param hinge_y = 38 mm "转轴位置"
+  param hinge_z = 29 mm "转轴高度"
+  param cam_y = -4 mm "凸轮轴位置"
+  param cam_z = 17 mm "凸轮轴高度"
+  param bush_d = 8 mm "衬套外径"
+  let servo_y = cam_y + 5.4 mm
+  // 底板，前沿就是纸的挡边
+  sketch plan on xy { outline = rect(132 mm, 126 mm, center: [0, 31 mm], corner: 12 mm) }
+  plate = extrude(plan, 4 mm)
+  // 电路仓
+  sketch box_plan on plate.top { box = rect(120 mm, 42 mm, center: [0, 70 mm], corner: 7 mm) - rect(115 mm, 37 mm, center: [0, 70 mm], corner: 5 mm) }
+  box = extrude(box_plan, 38 mm)
+  // 仓盖螺丝柱
+  sketch post_plan on plate.top { posts = circle(d: 9 mm, center: [-54 mm, 86 mm]) + circle(d: 9 mm, center: [54 mm, 86 mm]) }
+  posts = extrude(post_plan, 38 mm)
+  post_holes = hole(posts.end, at: [[-54 mm, 86 mm, 0], [54 mm, 86 mm, 0]], d: 3.3 mm, depth: 12 mm)
+  // why: 尖头让螺母能推到螺丝正中
+  sketch post_nuts on xy(36 mm) { nuts = polygon([[-56.9 mm, 87.67 mm], [-54 mm, 89.35 mm], [-51.1 mm, 87.67 mm], [-51.1 mm, 79.5 mm], [-56.9 mm, 79.5 mm]]) + polygon([[51.1 mm, 87.67 mm], [54 mm, 89.35 mm], [56.9 mm, 87.67 mm], [56.9 mm, 79.5 mm], [51.1 mm, 79.5 mm]]) }
+  post_nut_slots = cut(post_nuts, depth: 2.7 mm)
+  // why: 槽顶是悬空的。分两层 0.2 mm 搭桥，孔边的线两头都有支撑，不会垂丝堵孔
+  sketch post_step1 on xy(36.2 mm) { gap = repeat(rect(5.8 mm, 3.3 mm), at: [[-54 mm, 86 mm], [54 mm, 86 mm]]) }
+  post_bridge1 = cut(post_step1, depth: 0.2 mm)
+  sketch post_step2 on xy(36.4 mm) { gap = repeat(rect(3.3 mm, 3.3 mm), at: [[-54 mm, 86 mm], [54 mm, 86 mm]]) }
+  post_bridge2 = cut(post_step2, depth: 0.2 mm)
+  // 两个转轴立柱
+  sketch tower_plan on yz(53.2 mm) { tower = polygon([[28 mm, 3 mm], [48 mm, 3 mm], [45.5 mm, 35.5 mm], [30.5 mm, 35.5 mm]], corner: [0, 0, 6 mm, 6 mm]) }
+  tower_right = extrude(tower_plan, 5.3 mm)
+  sketch tower_plan_left on yz(-58.5 mm) { tower = polygon([[28 mm, 3 mm], [48 mm, 3 mm], [45.5 mm, 35.5 mm], [30.5 mm, 35.5 mm]], corner: [0, 0, 6 mm, 6 mm]) }
+  tower_left = extrude(tower_plan_left, 5.3 mm)
+  sketch bush_plan on yz { hole = circle(d: bush_d + 0.3 mm, center: [hinge_y, hinge_z]) }
+  bush_hole = cut(bush_plan)
+  // 抬笔舵机支架
+  sketch wall_plan on yz(-4.5 mm) { wall = rect(39 mm, 23 mm, center: [servo_y, 14.5 mm]) }
+  wall = extrude(wall_plan, 4 mm)
+  sketch rib_plan on xz(-servo_y) { rib = polygon([[-4 mm, 3 mm], [-4 mm, 24 mm], [-9 mm, 24 mm], [-20 mm, 3 mm]]) }
+  ribs = extrude(rib_plan, 39 mm, both: true)
+  sketch rib_clear on yz(-4.5 mm) { gap = rect(33.4 mm, 30 mm, center: [servo_y, 19 mm]) }
+  rib_gap = cut(rib_clear, depth: 20 mm)
+  sketch servo_plan on yz(-4.5 mm) { window = rect(servo.body_l + 0.6 mm, servo.body_w + 0.6 mm, center: [servo_y, cam_z], corner: 0.8 mm) }
+  servo_window = cut(servo_plan, depth: 30 mm, both: true)
+  // 抬笔舵机 M2 螺丝
+  sketch servo_holes on yz(-4.5 mm) { holes = circle(d: 2.3 mm, center: [servo_y - servo.hole_gap / 2, cam_z]) + circle(d: 2.3 mm, center: [servo_y + servo.hole_gap / 2, cam_z]) }
+  servo_screws = cut(servo_holes, depth: 20 mm, both: true)
+  // ESP32 支柱：板子抬高，下面能插杜邦线；M3×6 直接攻进塑料
+  sketch stand_plan on plate.top { stands = repeat(circle(d: 7 mm), at: grid(center: [-28 mm, 66 mm], count: [2, 2], step: [board.hole_x, board.hole_y])) }
+  stands = extrude(stand_plan, board_z - 4 mm)
+  stand_holes = hole(stands.end, at: grid(center: [-28 mm, 66 mm], count: [2, 2], step: [board.hole_x, board.hole_y]), d: 2.7 mm, depth: 8 mm)
+  // 机械限位：平台抬过头时，尾巴先碰到这两个台阶
+  sketch stop_plan on yz(34 mm) { stop = polygon([[44.5 mm, 27.4 mm], [50 mm, 27.4 mm], [50 mm, 18 mm], [44.5 mm, 23.5 mm]]) }
+  stop_right = extrude(stop_plan, 10 mm)
+  sketch stop_plan_left on yz(-44 mm) { stop = polygon([[44.5 mm, 27.4 mm], [50 mm, 27.4 mm], [50 mm, 18 mm], [44.5 mm, 23.5 mm]]) }
+  stop_left = extrude(stop_plan_left, 10 mm)
+  // USB 口、电源线口、舵机线口
+  sketch usb_plan on yz(-50 mm) { usb = rect(14 mm, 9 mm, center: [66 mm, board_z + 3.2 mm], corner: 2 mm) }
+  usb_port = cut(usb_plan, depth: 20 mm)
+  sketch power_plan on xz(-85 mm) { hole = circle(d: 8 mm, center: [34 mm, 14 mm]) }
+  power_port = cut(power_plan, depth: 14 mm)
+  sketch wire_plan on xz(-45 mm) { gap = rect(34 mm, 15 mm, center: [16 mm, 17 mm], corner: 3 mm) }
+  wire_port = cut(wire_plan, depth: 10 mm)
+  soft_floor = chamfer(edges(plate.bottom, plate.sides), 0.6 mm)
+  frame hinge = place(origin: [0, hinge_y, hinge_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame cam_axis = place(origin: [8.9 mm, cam_y, cam_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame servo_seat = place(origin: [-4.5 mm, cam_y, cam_z], z: [1, 0, 0], x: [0, -1, 0])
+  frame lid_seat = place(origin: [0, 0, 42 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame board_seat = place(origin: [-28 mm, 66 mm, board_z], z: [0, 0, 1], x: [-1, 0, 0])
+  frame print_bed = place(plate.bottom, at: [0, 0])
+}

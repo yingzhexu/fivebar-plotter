@@ -1,0 +1,13 @@
+partdown 3
+part "螺母" {
+  material "1018 steel"
+  color "#3a3a3e"
+  bought
+  param d = 3 mm in 2..5 mm "直径"
+  designation "M{d:mm} 六角螺母"
+  let across = [4 mm, 5.5 mm, 7 mm, 8 mm][round(d / 1 mm) - 2]
+  let high = [1.6 mm, 2.4 mm, 3.2 mm, 4 mm][round(d / 1 mm) - 2]
+  sketch plan on xy { nut = ngon(6, across: across) - circle(d: d) }
+  body = extrude(plan, high)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+}

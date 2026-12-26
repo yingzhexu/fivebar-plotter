@@ -1,0 +1,6 @@
+.DS_Store
+web/page.html
+build/
+__pycache__/
+*.bin
+!web/hz.bin.gz

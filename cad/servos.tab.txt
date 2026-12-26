@@ -1,0 +1,121 @@
+{
+ "title": "调舵机",
+ "about": "分别拖动三个舵机，看限位和笔尖位置",
+ "show": "model",
+ "format": "4.156",
+ "headline": "笔尖离纸 {up as length:1}",
+ "look": [
+  0.35,
+  -1,
+  1.15
+ ],
+ "rows": [
+  {
+   "name": "左舵机",
+   "slider": "left",
+   "range": [
+    "-126 deg",
+    "6 deg"
+   ],
+   "start": "-55 deg",
+   "shownAs": "angle"
+  },
+  {
+   "name": "右舵机",
+   "slider": "right",
+   "range": [
+    "-6 deg",
+    "126 deg"
+   ],
+   "start": "55 deg",
+   "shownAs": "angle"
+  },
+  {
+   "name": "抬笔舵机",
+   "slider": "lift",
+   "range": [
+    0,
+    "105 deg"
+   ],
+   "start": 0,
+   "shownAs": "angle"
+  },
+  {
+   "name": "笔尖左右",
+   "value": "{px as length:1}"
+  },
+  {
+   "name": "笔尖前后",
+   "value": "{py as length:1}"
+  }
+ ],
+ "marks": [
+  {
+   "from": [
+    "-50 mm",
+    "-72 mm",
+    "0.3 mm"
+   ],
+   "to": [
+    "50 mm",
+    "-72 mm",
+    "0.3 mm"
+   ],
+   "color": "green",
+   "text": "{length as length}"
+  },
+  {
+   "from": [
+    "50 mm",
+    "-72 mm",
+    "0.3 mm"
+   ],
+   "to": [
+    "50 mm",
+    "-172 mm",
+    "0.3 mm"
+   ],
+   "color": "green",
+   "text": "{length as length}"
+  },
+  {
+   "from": [
+    "-50 mm",
+    "-172 mm",
+    "0.3 mm"
+   ],
+   "to": [
+    "50 mm",
+    "-172 mm",
+    "0.3 mm"
+   ],
+   "color": "green"
+  },
+  {
+   "from": [
+    "-50 mm",
+    "-72 mm",
+    "0.3 mm"
+   ],
+   "to": [
+    "-50 mm",
+    "-172 mm",
+    "0.3 mm"
+   ],
+   "color": "green"
+  }
+ ],
+ "let": {
+  "l1": "left_arm.length",
+  "l2": "left_rod.length",
+  "cx": "-36 mm + l1 * sin(left)",
+  "cy": "l1 * cos(left)",
+  "ex": "36 mm + l1 * sin(right)",
+  "ey": "l1 * cos(right)",
+  "gap": "sqrt((ex - cx)^2 + (ey - cy)^2)",
+  "reach": "sqrt(l2^2 - gap^2 / 4)",
+  "px": "(cx + ex) / 2 - reach * (ey - cy) / gap",
+  "py": "(cy + ey) / 2 + reach * (ex - cx) / gap",
+  "up": "max(0 mm, (38 mm + py) * (cam.ecc * sin(lift - cam.lead) + sqrt((cam.disc_r + 3 mm)^2 - (cam.ecc * cos(lift - cam.lead))^2) - (sqrt((cam.disc_r + 3 mm)^2 - (cam.ecc * cos(cam.lead))^2) - cam.ecc * sin(cam.lead))) / 42 mm)"
+ }
+}

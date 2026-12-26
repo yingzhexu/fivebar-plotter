@@ -1,0 +1,13 @@
+partdown 3
+part "中性笔" {
+  material "ABS"
+  color "#3b4a5c"
+  bought
+  designation "普通中性笔，笔杆 {d:mm} mm"
+  param d = 10 mm in 7..12 mm "笔杆直径"
+  sketch half on xz {
+    profile = polygon([[0, 0], [0.5 mm, 0.6 mm], [1.2 mm, 4 mm], [d / 2 - 1.4 mm, 7 mm], [d / 2, 16 mm], [d / 2, 136 mm], [d / 2 - 1 mm, 140 mm], [0, 140 mm]])
+  }
+  body = revolve(half, axis: y)
+  frame tip = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

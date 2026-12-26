@@ -1,0 +1,25 @@
+partdown 3
+part "ESP32 开发板" {
+  material "FR4" (density: 1900 kg/m3)
+  color "#1f2a24"
+  mass 10 g
+  bought
+  designation "ESP32 Type-C FT232 开发板（30 针）"
+  // 尺寸来自用户给的商品图：51.85 × 28.35，孔距 46.5 × 23.5，孔径 3，排针间距 24.5
+  param length = 51.85 mm "板长"
+  param width = 28.35 mm "板宽"
+  param hole_x = 46.5 mm "孔距（长向）"
+  param hole_y = 23.5 mm "孔距（宽向）"
+  // 原点在板子底面中心
+  sketch board_plan on xy { board = rect(length, width, corner: 2 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  sketch chip_plan on board.top { chip = rect(18 mm, 16 mm, center: [-10 mm, 0]) }
+  chip = extrude(chip_plan, 3.2 mm)
+  sketch usb_plan on board.top { usb = rect(7.4 mm, 9 mm, center: [23 mm, 0], corner: 0.5 mm) }
+  usb = extrude(usb_plan, 3.2 mm)
+  sketch pin_plan on board.bottom { pins = rect(38.1 mm, 2.5 mm, center: [0, 12.25 mm]) + rect(38.1 mm, 2.5 mm, center: [0, -12.25 mm]) }
+  pins = extrude(pin_plan, 8.5 mm)
+  holes = hole(board.top, at: grid(center: [0, 0], count: [2, 2], step: [hole_x, hole_y]), d: 3 mm)
+  frame screw_seats = axis(holes, at: board.top)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

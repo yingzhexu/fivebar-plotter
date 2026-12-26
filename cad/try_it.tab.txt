@@ -1,0 +1,1389 @@
+{
+ "title": "Try it",
+ "about": "看它在纸上画一个五角星",
+ "show": "world",
+ "format": "4.156",
+ "physics": 8,
+ "result": "simulated",
+ "place": "desk",
+ "scaleProp": false,
+ "design": {
+  "fixed": false
+ },
+ "joints": {
+  "left": {
+   "sound": "motor"
+  },
+  "right": {
+   "sound": "motor"
+  },
+  "lift": {
+   "sound": "motor",
+   "friction": "0.01 N·m"
+  }
+ },
+ "props": {
+  "paper": {
+   "material": "paper",
+   "fixed": true,
+   "at": [
+    0,
+    "-123 mm",
+    "0.05 mm"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "148 mm",
+      "180 mm",
+      "0.1 mm"
+     ],
+     "color": "#fdfdfa",
+     "ghost": true
+    }
+   ]
+  },
+  "ink0": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "2.35 mm",
+    "-91.24 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink1": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "7.05 mm",
+    "-105.71 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink2": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "11.76 mm",
+    "-120.18 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink3": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "16.46 mm",
+    "-134.65 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink4": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "21.16 mm",
+    "-149.12 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink5": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "17.36 mm",
+    "-151.89 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink6": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "5.05 mm",
+    "-142.94 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink7": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-7.27 mm",
+    "-134.00 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink8": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-19.58 mm",
+    "-125.06 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink9": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-31.89 mm",
+    "-116.11 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink10": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-30.43 mm",
+    "-111.64 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-0.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink11": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-15.22 mm",
+    "-111.64 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-0.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink12": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "0.00 mm",
+    "-111.64 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "0.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink13": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "15.22 mm",
+    "-111.64 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-0.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink14": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "30.43 mm",
+    "-111.64 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-0.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink15": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "31.89 mm",
+    "-116.11 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink16": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "19.58 mm",
+    "-125.06 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink17": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "7.27 mm",
+    "-134.00 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink18": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-5.05 mm",
+    "-142.94 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink19": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-17.36 mm",
+    "-151.89 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "-144.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink20": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-21.16 mm",
+    "-149.12 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink21": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-16.46 mm",
+    "-134.65 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink22": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-11.76 mm",
+    "-120.18 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink23": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-7.05 mm",
+    "-105.71 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  },
+  "ink24": {
+   "material": "paper",
+   "fixed": true,
+   "opacity": 0,
+   "at": [
+    "-2.35 mm",
+    "-91.24 mm",
+    "0.25 mm"
+   ],
+   "turn": [
+    0,
+    0,
+    "72.00 deg"
+   ],
+   "shapes": [
+    {
+     "box": [
+      "15.82 mm",
+      "0.9 mm",
+      "0.2 mm"
+     ],
+     "color": "#1d3fb8",
+     "ghost": true
+    }
+   ]
+  }
+ },
+ "camera": {
+  "from": [
+   "28 deg",
+   "38 deg"
+  ],
+  "at": [
+   0,
+   "-55 mm",
+   "20 mm"
+  ],
+  "span": "360 mm"
+ },
+ "scenes": [
+  {
+   "title": "画五角星",
+   "duration": "12.3 s",
+   "expect": [
+    "design stays upright"
+   ],
+   "inputs": [
+    "left_arm.length = 75 mm",
+    "left_rod.length = 125 mm",
+    "platform.span = 72 mm"
+   ],
+   "steps": [
+    {
+     "t": "0.20 s",
+     "for": "0.35 s",
+     "drive": "lift",
+     "to": "105 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "999 s",
+     "button": "画五角星"
+    },
+    {
+     "t": "0.70 s",
+     "for": "0.80 s",
+     "drive": "left",
+     "to": "-73.706 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.8 s"
+    },
+    {
+     "t": "0.70 s",
+     "for": "0.80 s",
+     "drive": "right",
+     "to": "73.706 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.8 s"
+    },
+    {
+     "t": "1.60 s",
+     "for": "0.35 s",
+     "drive": "lift",
+     "to": "0 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "2.10 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-62.685 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "2.10 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "69.867 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "2.29 s",
+     "for": "0.12 s",
+     "change": "ink0",
+     "opacity": 1
+    },
+    {
+     "t": "2.42 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-52.800 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "2.42 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "65.271 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "2.61 s",
+     "for": "0.12 s",
+     "change": "ink1",
+     "opacity": 1
+    },
+    {
+     "t": "2.74 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-43.329 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "2.74 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "59.994 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "2.93 s",
+     "for": "0.12 s",
+     "change": "ink2",
+     "opacity": 1
+    },
+    {
+     "t": "3.06 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-33.727 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "3.06 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "53.988 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "3.25 s",
+     "for": "0.12 s",
+     "change": "ink3",
+     "opacity": 1
+    },
+    {
+     "t": "3.38 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-23.366 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "3.38 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "47.065 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "3.57 s",
+     "for": "0.12 s",
+     "change": "ink4",
+     "opacity": 1
+    },
+    {
+     "t": "3.70 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-35.288 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "3.70 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "47.041 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "3.89 s",
+     "for": "0.12 s",
+     "change": "ink5",
+     "opacity": 1
+    },
+    {
+     "t": "4.02 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-46.836 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "4.02 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "45.612 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "4.21 s",
+     "for": "0.12 s",
+     "change": "ink6",
+     "opacity": 1
+    },
+    {
+     "t": "4.34 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-58.427 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "4.34 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "42.797 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "4.53 s",
+     "for": "0.12 s",
+     "change": "ink7",
+     "opacity": 1
+    },
+    {
+     "t": "4.66 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-70.304 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "4.66 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "38.624 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "4.85 s",
+     "for": "0.12 s",
+     "change": "ink8",
+     "opacity": 1
+    },
+    {
+     "t": "4.98 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-82.576 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "4.98 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "33.155 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "5.17 s",
+     "for": "0.12 s",
+     "change": "ink9",
+     "opacity": 1
+    },
+    {
+     "t": "5.30 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-74.273 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "5.30 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "43.977 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "5.49 s",
+     "for": "0.12 s",
+     "change": "ink10",
+     "opacity": 1
+    },
+    {
+     "t": "5.62 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-64.824 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "5.62 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "54.612 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "5.81 s",
+     "for": "0.12 s",
+     "change": "ink11",
+     "opacity": 1
+    },
+    {
+     "t": "5.94 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-54.612 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "5.94 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "64.824 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "6.13 s",
+     "for": "0.12 s",
+     "change": "ink12",
+     "opacity": 1
+    },
+    {
+     "t": "6.26 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-43.977 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "6.26 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "74.273 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "6.45 s",
+     "for": "0.12 s",
+     "change": "ink13",
+     "opacity": 1
+    },
+    {
+     "t": "6.58 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-33.155 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "6.58 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "82.576 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "6.77 s",
+     "for": "0.12 s",
+     "change": "ink14",
+     "opacity": 1
+    },
+    {
+     "t": "6.90 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-38.624 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "6.90 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "70.304 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "7.09 s",
+     "for": "0.12 s",
+     "change": "ink15",
+     "opacity": 1
+    },
+    {
+     "t": "7.22 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-42.797 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "7.22 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "58.427 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "7.41 s",
+     "for": "0.12 s",
+     "change": "ink16",
+     "opacity": 1
+    },
+    {
+     "t": "7.54 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-45.612 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "7.54 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "46.836 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "7.73 s",
+     "for": "0.12 s",
+     "change": "ink17",
+     "opacity": 1
+    },
+    {
+     "t": "7.86 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-47.041 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "7.86 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "35.288 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "8.05 s",
+     "for": "0.12 s",
+     "change": "ink18",
+     "opacity": 1
+    },
+    {
+     "t": "8.18 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-47.065 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "8.18 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "23.366 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "8.37 s",
+     "for": "0.12 s",
+     "change": "ink19",
+     "opacity": 1
+    },
+    {
+     "t": "8.50 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-53.988 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "8.50 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "33.727 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "8.69 s",
+     "for": "0.12 s",
+     "change": "ink20",
+     "opacity": 1
+    },
+    {
+     "t": "8.82 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-59.994 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "8.82 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "43.329 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "9.01 s",
+     "for": "0.12 s",
+     "change": "ink21",
+     "opacity": 1
+    },
+    {
+     "t": "9.14 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-65.271 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "9.14 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "52.800 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "9.33 s",
+     "for": "0.12 s",
+     "change": "ink22",
+     "opacity": 1
+    },
+    {
+     "t": "9.46 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-69.867 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "9.46 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "62.685 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.1 s"
+    },
+    {
+     "t": "9.65 s",
+     "for": "0.12 s",
+     "change": "ink23",
+     "opacity": 1
+    },
+    {
+     "t": "9.78 s",
+     "for": "0.32 s",
+     "drive": "left",
+     "to": "-73.706 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.8 s"
+    },
+    {
+     "t": "9.78 s",
+     "for": "0.32 s",
+     "drive": "right",
+     "to": "73.706 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "0.8 s"
+    },
+    {
+     "t": "9.97 s",
+     "for": "0.12 s",
+     "change": "ink24",
+     "opacity": 1
+    },
+    {
+     "t": "10.30 s",
+     "for": "0.35 s",
+     "drive": "lift",
+     "to": "105 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "10.80 s",
+     "for": "0.80 s",
+     "drive": "left",
+     "to": "-118.514 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "999 s"
+    },
+    {
+     "t": "10.80 s",
+     "for": "0.80 s",
+     "drive": "right",
+     "to": "34.252 deg",
+     "most": "0.15 N·m",
+     "hand": false,
+     "hold": "999 s"
+    }
+   ]
+  }
+ ]
+}

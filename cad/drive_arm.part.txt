@@ -1,0 +1,56 @@
+partdown 3
+part "主动臂" {
+  material "PLA"
+  color "#f3f2ee"
+  made by print(walls: 4, infill: 35)
+  or made by print(process: "SLS"), material "PA12"
+  param length = 75 mm in 60..85 mm "主动臂长（轴到轴）"
+  param thick = 5.5 mm in 5..7 mm "厚度"
+  // rough: 舵盘长、厚和圆毂直径是实测，臂宽从照片估，要先印试件
+  param horn_l = 18 mm in 14..22 mm "舵盘轴心到臂端"
+  param pocket_h = 2 mm in 1.8..2.4 mm "舵盘槽深"
+  param horn_gap = 0.2 mm in 0.1..0.4 mm "舵盘槽单边间隙"
+  param rod_thick = 5 mm "从动臂厚度"
+  param pin_d = 7 mm "关节轴外径"
+  // 一头包住舵盘，一头是关节
+  sketch plan on xy {
+    outline = round(slot(from: [0, 0], to: [length, 0], width: 18 mm, end_width: 14 mm) - slot(from: [31 mm, 0], to: [length - 15 mm, 0], width: 7 mm, end_width: 5 mm), 1 mm)
+  }
+  body = extrude(plan, thick)
+  // 关节轴：从动臂套在这上面转，螺丝拧紧也不会夹死
+  sketch pin_plan on body.bottom { outline = circle(d: pin_d, center: [length, 0]) }
+  pin = extrude(pin_plan, rod_thick + 0.3 mm)
+  pin_screw = hole(pin.end, at: [length, 0, 0], d: 3.2 mm)
+  // 舵盘槽
+  sketch horn_plan on body.top {
+    outline = offset(slot(from: [0, 0], to: [horn_l - 2.4 mm, 0], width: 6.9 mm, end_width: 4.8 mm), horn_gap) + circle(d: 7.8 mm)
+  }
+  horn_pocket = cut(horn_plan, depth: pocket_h)
+  sketch nut_place on body.top { outline = move(ngon(6, across: 5.7 mm), by: [length, 0]) }
+  nut_pocket = cut(nut_place, depth: 2.6 mm)
+  // why: 圆毂两面都凸，根部还有斜坡，所以这一段开通，舵盘的臂才能平躺在槽底；也从这里拧中心螺丝
+  sketch hub_plan on body.bottom { hub_room = slot(from: [0, 0], to: [2.8 mm, 0], width: 7.8 mm, end_width: 7.2 mm) }
+  access = cut(hub_plan)
+  // 舵盘防滑螺丝 M2
+  // why: 做成长孔，舵盘孔位差 0.7 mm 也能对上
+  sketch tip_plan on body.bottom { hole = slot(from: [12.1 mm, 0], to: [13.5 mm, 0], width: 2.2 mm) }
+  tip_screw = cut(tip_plan)
+  // why: 这一面朝下印，槽顶是悬空的。分两层 0.2 mm 搭桥，孔边的线两头都有支撑，不会垂丝堵孔
+  sketch tip_step1 on xy(thick - pocket_h) { gap = rect(3.6 mm, 12 mm, center: [12.8 mm, 0]) & offset(slot(from: [0, 0], to: [horn_l - 2.4 mm, 0], width: 6.9 mm, end_width: 4.8 mm), horn_gap) }
+  tip_bridge1 = cut(tip_step1, depth: 0.2 mm)
+  sketch tip_step2 on xy(thick - pocket_h - 0.2 mm) { gap = rect(3.6 mm, 2.2 mm, center: [12.8 mm, 0]) }
+  tip_bridge2 = cut(tip_step2, depth: 0.2 mm)
+  sketch nut_step1 on xy(thick - 2.6 mm) { gap = rect(3.2 mm, 12 mm, center: [length, 0]) & move(ngon(6, across: 5.7 mm), by: [length, 0]) }
+  nut_bridge1 = cut(nut_step1, depth: 0.2 mm)
+  sketch nut_step2 on xy(thick - 2.8 mm) { gap = rect(3.2 mm, 3.2 mm, center: [length, 0]) }
+  nut_bridge2 = cut(nut_step2, depth: 0.2 mm)
+  soft_top = chamfer(edges(body.top, body.sides), 0.8 mm)
+  // why: 第一层会压宽，倒角后舵盘照样放得进
+  easy_horn = chamfer(edges(body.top, horn_pocket), 0.4 mm)
+  frame hub = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame horn_seat = place(origin: [0, 0, thick - pocket_h], z: [0, 0, 1], x: [1, 0, 0])
+  frame elbow = place(origin: [length, 0, -0.15 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame washer_seat = place(origin: [length, 0, -rod_thick - 0.3 mm], z: [0, 0, -1], x: [1, 0, 0])
+  frame nut_seat = place(origin: [length, 0, thick - 2.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.top, at: [0, 0])
+}

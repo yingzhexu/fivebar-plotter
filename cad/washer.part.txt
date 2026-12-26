@@ -1,0 +1,14 @@
+partdown 3
+part "关节垫片" {
+  material "PLA"
+  color "#2b2b2d"
+  made by print(walls: 4, infill: 100)
+  or made by laser, material "Acrylic"
+  param bore = 3.2 mm in 3..4.5 mm "内孔"
+  param outer = 14 mm in 8..18 mm "外径"
+  param thick = 1.5 mm in 1..6 mm "厚度"
+  sketch plan on xy { ring = circle(d: outer) - circle(d: bore) }
+  body = extrude(plan, thick)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame out = place(origin: [0, 0, thick], z: [0, 0, 1], x: [1, 0, 0])
+}

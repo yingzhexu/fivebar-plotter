@@ -1,0 +1,33 @@
+partdown 3
+part "从动臂" {
+  material "PLA"
+  color "#f3f2ee"
+  made by print(walls: 4, infill: 35)
+  or made by print(process: "SLS"), material "PA12"
+  // why: 左右共用一个零件，右边翻面装，笔端两个半厚圆环正好叠在一起
+  param length = 125 mm in 100..140 mm "从动臂长（轴到轴）"
+  param thick = 5 mm in 5..6 mm "厚度"
+  param joint_gap = 0.3 mm in 0.2..0.5 mm "关节孔放大量"
+  param pin_d = 7 mm "关节轴外径"
+  param sleeve_d = 18.8 mm "笔套外径"
+  // 主体
+  sketch plan on xy {
+    outline = slot(from: [0, 0], to: [length, 0], width: 14 mm, end_width: 9 mm) + circle(d: 14 mm) + circle(d: 26 mm, center: [length, 0])
+  }
+  body = extrude(plan, thick)
+  // why: 中间不镂空，更硬，贴板面积也更大
+  // 笔端只留下半厚，让另一根叠上来
+  sketch lap_plan on body.top { outline = circle(d: 34 mm, center: [length, 0]) }
+  lap = cut(lap_plan, depth: thick / 2 + 0.1 mm)
+  // 两端的转孔
+  elbow_hole = hole(body.bottom, at: [0, 0], d: pin_d + joint_gap)
+  pen_hole = hole(body.bottom, at: [length, 0, 0], d: sleeve_d + joint_gap)
+  // why: 第一层会压宽，倒角后孔口不会变紧
+  easy_in = chamfer(edges(body.bottom, elbow_hole), 0.4 mm)
+  easy_pen = chamfer(edges(body.bottom, pen_hole), 0.4 mm)
+  frame hub = place(origin: [0, 0, thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame hub_flip = place(origin: [0, 0, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame tip = place(origin: [length, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame tip_flip = place(origin: [length, 0, thick], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

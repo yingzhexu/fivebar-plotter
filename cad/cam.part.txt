@@ -1,0 +1,45 @@
+partdown 3
+part "抬笔凸轮" {
+  material "PLA"
+  color "#ee7a2b"
+  made by print(walls: 4, infill: 60)
+  or made by print(process: "SLS"), material "PA12"
+  // why: 抬到最高时偏心正对上方，舵机几乎不用出力，不会一直堵转
+  param ecc = 1.7 mm in 1.2..2.4 mm "偏心量（越大抬得越高）"
+  param disc_r = 9.5 mm "凸轮半径"
+  param lead = 15 deg "偏心相对舵盘的角度"
+  param horn_l = 18 mm in 14..22 mm "舵盘轴心到臂端"
+  param pocket_h = 2 mm in 1.8..2.4 mm "舵盘槽深"
+  // 固定舵盘的臂
+  sketch lever_plan on xy { outline = slot(from: [0, 0], to: [horn_l - 2 mm, 0], width: 12 mm, end_width: 9 mm) + circle(r: disc_r + ecc) }
+  lever = extrude(lever_plan, 4 mm)
+  // 偏心圆
+  sketch disc_plan on lever.top { rim = circle(r: disc_r, center: [ecc * cos(lead), -ecc * sin(lead)]) }
+  disc = extrude(disc_plan, 6 mm)
+  sketch horn_plan on lever.bottom {
+    outline = offset(slot(from: [0, 0], to: [horn_l - 2.4 mm, 0], width: 6.9 mm, end_width: 4.8 mm), 0.2 mm) + circle(d: 7.8 mm)
+  }
+  horn_pocket = cut(horn_plan, depth: pocket_h)
+  // why: 圆毂两面都凸，根部还有斜坡，这里要让开
+  sketch root_plan on lever.bottom { hub_room = slot(from: [0, 0], to: [2.8 mm, 0], width: 7.8 mm, end_width: 7.2 mm) }
+  hub_recess = cut(root_plan, depth: pocket_h + 2.2 mm)
+  access = hole(disc.end, at: [0, 0], d: 6 mm)
+  // why: 用舵盘最外面的孔，螺丝头才避得开凸轮；做成长孔，舵盘孔位差 0.7 mm 也能对上
+  sketch tip_plan on xy { hole = slot(from: [14.6 mm, 0], to: [16 mm, 0], width: 2.2 mm) }
+  tip_screw = cut(tip_plan)
+  // why: 这一面朝下印，槽顶是悬空的。分两层 0.2 mm 搭桥，孔边的线两头都有支撑，不会垂丝堵孔
+  sketch tip_step1 on xy(pocket_h + 0.2 mm) { gap = rect(3.6 mm, 12 mm, center: [15.3 mm, 0]) & offset(slot(from: [0, 0], to: [horn_l - 2.4 mm, 0], width: 6.9 mm, end_width: 4.8 mm), 0.2 mm) }
+  tip_bridge1 = cut(tip_step1, depth: 0.2 mm)
+  sketch tip_step2 on xy(pocket_h + 0.4 mm) { gap = rect(3.6 mm, 2.2 mm, center: [15.3 mm, 0]) }
+  tip_bridge2 = cut(tip_step2, depth: 0.2 mm)
+  sketch hub_step1 on xy(pocket_h + 2.4 mm) { gap = rect(6 mm, 12 mm) & slot(from: [0, 0], to: [2.8 mm, 0], width: 7.8 mm, end_width: 7.2 mm) }
+  hub_bridge1 = cut(hub_step1, depth: 0.2 mm)
+  sketch hub_step2 on xy(pocket_h + 2.6 mm) { gap = rect(6 mm, 6 mm) & slot(from: [0, 0], to: [2.8 mm, 0], width: 7.8 mm, end_width: 7.2 mm) }
+  hub_bridge2 = cut(hub_step2, depth: 0.2 mm)
+  // why: 第一层会压宽，倒角后舵盘照样放得进
+  easy_horn = chamfer(edges(lever.bottom, horn_pocket), 0.4 mm)
+  frame rim = track(disc_plan)
+  frame bore = place(origin: [0, 0, 1.7 mm], z: [0, 0, 1], x: [1, 0, 0])
+  frame horn_seat = place(origin: [0, 0, pocket_h], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(lever.bottom, at: [0, 0])
+}

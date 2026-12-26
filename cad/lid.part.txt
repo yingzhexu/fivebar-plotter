@@ -1,0 +1,19 @@
+partdown 3
+part "电路仓盖" {
+  material "PLA"
+  color "#4a4e55"
+  made by print(walls: 3, infill: 20)
+  or made by laser, material "Acrylic"
+  param thick = 2.4 mm in 2..3 mm "厚度"
+  sketch plan on xy { outline = rect(120 mm, 42 mm, center: [0, 70 mm], corner: 7 mm) }
+  body = extrude(plan, thick)
+  soft = chamfer(edges(body.top, body.sides), 0.6 mm)
+  screws = hole(body.top, at: [[-54 mm, 86 mm], [54 mm, 86 mm]], d: 3.4 mm)
+  // 散热缝
+  sketch vent_plan on body.top { vents = repeat(slot(from: [0, 60 mm], to: [0, 76 mm], width: 2.4 mm), at: row(from: [-48 mm, 0], to: [-8 mm, 0], count: 9)) }
+  vents = cut(vent_plan)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame bolt_right = place(origin: [54 mm, 86 mm, thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame bolt_left = place(origin: [-54 mm, 86 mm, thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(body.bottom, at: [0, 0])
+}

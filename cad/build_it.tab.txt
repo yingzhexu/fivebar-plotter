@@ -1,0 +1,856 @@
+{
+ "title": "组装",
+ "about": "一步一步装起来，可以转着看",
+ "show": "build",
+ "format": "4.156",
+ "buy": [
+  {
+   "name": "PLA 耗材",
+   "note": "约 210 g",
+   "count": 1
+  },
+  {
+   "name": "M2×10 螺丝 + 螺母",
+   "note": "固定三个舵机",
+   "count": 6
+  },
+  {
+   "name": "M2×8 螺丝 + 螺母",
+   "note": "主动臂和舵盘",
+   "count": 2
+  },
+  {
+   "name": "M2×6 螺丝 + 螺母",
+   "note": "凸轮和舵盘",
+   "count": 1
+  },
+  {
+   "name": "M3×12 螺丝 + 螺母",
+   "note": "舵机罩从下面拧",
+   "count": 2
+  },
+  {
+   "name": "M3 螺母",
+   "note": "仓盖用",
+   "count": 2
+  },
+  {
+   "name": "公对母杜邦线",
+   "note": "橙 3 根、红 3 根、棕 3 根，公头插舵机插头",
+   "count": 9
+  },
+  {
+   "name": "母头杜邦线",
+   "note": "红、棕各 1 根，并线后插 VIN 和 GND",
+   "count": 2
+  },
+  {
+   "name": "热缩管或绝缘胶带",
+   "note": "包好两个并线接头",
+   "count": 1
+  },
+  {
+   "name": "Type-C 充电头和线",
+   "note": "5V 2A 以上",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "小十字螺丝刀",
+  "内六角扳手",
+  "镊子",
+  "剥线钳",
+  "电烙铁"
+ ],
+ "before": [
+  {
+   "title": "先给 ESP32 烧好程序",
+   "note": "这一步不接舵机。\n装舵盘之前，要靠程序让舵机转到中间。"
+  }
+ ],
+ "steps": [
+  {
+   "title": "抬笔舵机装到底座支架",
+   "note": "输出轴朝右、靠前（前 = 放纸那边）。\nM2×10 + 螺母，2 套。",
+   "moves": [
+    {
+     "add": "lift_servo",
+     "on": "base",
+     "from": "-x"
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "on": "base.servo_screws",
+    "from": "-x"
+   }
+  },
+  {
+   "title": "左右舵机放进平台",
+   "note": "从上面放进方槽，输出轴朝下、靠前。\nM2×10 + 螺母，4 套。\n线从后面的长孔穿下去。",
+   "moves": [
+    {
+     "add": [
+      "left_servo",
+      "right_servo"
+     ],
+     "on": "platform",
+     "from": "+z"
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "on": "platform.servo_screws"
+   }
+  },
+  {
+   "title": "扣上舵机罩",
+   "note": "先把 2 个 M3 螺母推进罩子侧面的槽。\n从平台下面拧 2 颗 M3×12。",
+   "moves": [
+    {
+     "add": "cover",
+     "on": "platform",
+     "from": "+z"
+    }
+   ],
+   "do": {
+    "tool": "screwdriver",
+    "on": "platform.cover_screws",
+    "from": "-z"
+   }
+  },
+  {
+   "title": "认清舵机线和插头",
+   "note": "三根线并排：棕 = 负极 GND，红 = 5V，橙 = 信号。\n在三个插头上贴标签：左、右、抬笔。\n先拔掉 USB，全程断电接线。",
+   "show": [
+    "left_servo",
+    "right_servo",
+    "lift_servo"
+   ]
+  },
+  {
+   "title": "抬笔舵机的线穿进电路仓",
+   "note": "线从舵机靠前那一头出来，绕到后面。\n插头横过来，从底座的方口塞进电路仓。",
+   "wires": [
+    {
+     "color": [
+      "#6b4a35",
+      "#d2372c",
+      "#f0922b"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      [
+       "lift_servo",
+       "6.1 mm",
+       "-1.3 mm",
+       "-12 mm"
+      ],
+      [
+       "lift_servo",
+       "6.1 mm",
+       "1.3 mm",
+       "-12 mm"
+      ]
+     ],
+     "to": [
+      [
+       "31.46 mm",
+       "61 mm",
+       "9 mm"
+      ],
+      [
+       "36.54 mm",
+       "61 mm",
+       "9 mm"
+      ]
+     ],
+     "via": [
+      [
+       "-16.5 mm",
+       "-16.5 mm",
+       "17 mm"
+      ],
+      [
+       "-27 mm",
+       "-16.5 mm",
+       "10 mm"
+      ],
+      [
+       "-27 mm",
+       "34 mm",
+       "10 mm"
+      ],
+      [
+       "28 mm",
+       "44 mm",
+       "13 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "左右舵机的线穿进电路仓",
+   "note": "线在罩子里绕到后面，从罩子后面的口出来。\n往下穿过平台的长孔，再从方口进电路仓。\n平台后面留一点松量，抬笔时线不能绷紧。",
+   "wires": [
+    {
+     "color": [
+      "#6b4a35",
+      "#d2372c",
+      "#f0922b"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      [
+       "left_servo",
+       "6.1 mm",
+       "-1.3 mm",
+       "-12 mm"
+      ],
+      [
+       "left_servo",
+       "6.1 mm",
+       "1.3 mm",
+       "-12 mm"
+      ]
+     ],
+     "to": [
+      [
+       "3.46 mm",
+       "61 mm",
+       "9 mm"
+      ],
+      [
+       "8.54 mm",
+       "61 mm",
+       "9 mm"
+      ]
+     ],
+     "via": [
+      [
+       "-36 mm",
+       "-10.3 mm",
+       "45 mm"
+      ],
+      [
+       "-27.6 mm",
+       "-10.3 mm",
+       "45 mm"
+      ],
+      [
+       "-27.6 mm",
+       "22 mm",
+       "45 mm"
+      ],
+      [
+       "-11 mm",
+       "26 mm",
+       "36.5 mm"
+      ],
+      [
+       "-10 mm",
+       "33 mm",
+       "36.5 mm"
+      ],
+      [
+       "-10 mm",
+       "33 mm",
+       "24 mm"
+      ],
+      [
+       "6 mm",
+       "46 mm",
+       "17 mm"
+      ]
+     ]
+    },
+    {
+     "color": [
+      "#6b4a35",
+      "#d2372c",
+      "#f0922b"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "attached",
+      "plug"
+     ],
+     "from": [
+      [
+       "right_servo",
+       "6.1 mm",
+       "-1.3 mm",
+       "-12 mm"
+      ],
+      [
+       "right_servo",
+       "6.1 mm",
+       "1.3 mm",
+       "-12 mm"
+      ]
+     ],
+     "to": [
+      [
+       "17.46 mm",
+       "61 mm",
+       "9 mm"
+      ],
+      [
+       "22.54 mm",
+       "61 mm",
+       "9 mm"
+      ]
+     ],
+     "via": [
+      [
+       "36 mm",
+       "-10.3 mm",
+       "45 mm"
+      ],
+      [
+       "27.6 mm",
+       "-10.3 mm",
+       "45 mm"
+      ],
+      [
+       "27.6 mm",
+       "22 mm",
+       "45 mm"
+      ],
+      [
+       "11 mm",
+       "26 mm",
+       "36.5 mm"
+      ],
+      [
+       "10 mm",
+       "33 mm",
+       "36.5 mm"
+      ],
+      [
+       "10 mm",
+       "33 mm",
+       "24 mm"
+      ],
+      [
+       "20 mm",
+       "46 mm",
+       "17 mm"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "title": "三根橙线接信号针",
+   "note": "用公对母杜邦线，公头插舵机插头，母头插板子。\n左 → D25，右 → D26，抬笔 → D27。\n三根针挨着，认准板子上印的字。",
+   "wires": [
+    {
+     "color": [
+      "#f0922b"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "8.54 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "board",
+      "0 mm",
+      "-12.25 mm",
+      "-8.5 mm"
+     ]
+    },
+    {
+     "color": [
+      "#f0922b"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "22.54 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "board",
+      "2.54 mm",
+      "-12.25 mm",
+      "-8.5 mm"
+     ]
+    },
+    {
+     "color": [
+      "#f0922b"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "plug"
+     ],
+     "from": [
+      "36.54 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "board",
+      "5.08 mm",
+      "-12.25 mm",
+      "-8.5 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "三根红线并一起接 VIN",
+   "note": "三根红线和一根母头线剥皮，拧在一起，焊好。\n套热缩管或缠好绝缘胶带。\n母头插 VIN：和 D25 同一排，最靠近 Type-C 口。\n不要插 3V3。",
+   "wires": [
+    {
+     "color": [
+      "#d2372c"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "solder"
+     ],
+     "from": [
+      "6.0 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "8 mm",
+      "74 mm",
+      "9 mm"
+     ]
+    },
+    {
+     "color": [
+      "#d2372c"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "solder"
+     ],
+     "from": [
+      "20.0 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "8 mm",
+      "74 mm",
+      "9 mm"
+     ]
+    },
+    {
+     "color": [
+      "#d2372c"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "solder"
+     ],
+     "from": [
+      "34.0 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "8 mm",
+      "74 mm",
+      "9 mm"
+     ]
+    },
+    {
+     "color": [
+      "#d2372c"
+     ],
+     "d": "1.6 mm",
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "8 mm",
+      "74 mm",
+      "9 mm"
+     ],
+     "to": [
+      "board",
+      "17.78 mm",
+      "-12.25 mm",
+      "-8.5 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "三根棕线并一起接 GND",
+   "note": "做法和红线一样，单独包好绝缘。\n母头插 VIN 旁边的 GND。\n红、棕两个接头不能碰到。",
+   "wires": [
+    {
+     "color": [
+      "#6b4a35"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "solder"
+     ],
+     "from": [
+      "3.46 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "28 mm",
+      "74 mm",
+      "9 mm"
+     ]
+    },
+    {
+     "color": [
+      "#6b4a35"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "solder"
+     ],
+     "from": [
+      "17.46 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "28 mm",
+      "74 mm",
+      "9 mm"
+     ]
+    },
+    {
+     "color": [
+      "#6b4a35"
+     ],
+     "d": "1.2 mm",
+     "ends": [
+      "plug",
+      "solder"
+     ],
+     "from": [
+      "31.46 mm",
+      "61 mm",
+      "9 mm"
+     ],
+     "to": [
+      "28 mm",
+      "74 mm",
+      "9 mm"
+     ]
+    },
+    {
+     "color": [
+      "#6b4a35"
+     ],
+     "d": "1.6 mm",
+     "ends": [
+      "solder",
+      "plug"
+     ],
+     "from": [
+      "28 mm",
+      "74 mm",
+      "9 mm"
+     ],
+     "to": [
+      "board",
+      "15.24 mm",
+      "-12.25 mm",
+      "-8.5 mm"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "检查一遍，再固定 ESP32",
+   "note": "红接 VIN，棕接 GND，橙接 D25、D26、D27。\n针脚朝下，Type-C 口朝左，对准侧面开孔。\n拧 4 颗 M3×6，别压到线。",
+   "moves": [
+    {
+     "add": "board",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": "board_screws",
+     "on": "board",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "通电，舵机转到中间",
+   "note": "用 5V 2A 以上的充电头。\n手机连 FiveBar-Plotter，打开控制页面。\n点“校准”里的“进入安装模式”，等舵机停稳。\n嗡嗡响或发烫，马上拔电。",
+   "show": [
+    "base",
+    "board",
+    "lift_servo"
+   ]
+  },
+  {
+   "title": "舵盘放进主动臂的槽",
+   "note": "舵盘臂要躺平。\n每根用 1 套 M2×8 + 螺母。",
+   "moves": [
+    {
+     "add": "left_horn",
+     "on": "left_arm",
+     "from": "+z"
+    },
+    {
+     "add": "right_horn",
+     "on": "right_arm",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "主动臂压到舵机上",
+   "note": "舵盘槽朝上，从正前方各向外张开约 60°。\n从下面拧舵盘中心螺丝。",
+   "moves": [
+    {
+     "add": [
+      "left_arm"
+     ],
+     "on": "platform",
+     "from": "-z"
+    },
+    {
+     "add": [
+      "right_arm"
+     ],
+     "on": "platform",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "舵盘装进凸轮",
+   "note": "1 套 M2×6 + 螺母，螺丝头在圆盘那侧。",
+   "moves": [
+    {
+     "add": "lift_horn",
+     "on": "cam",
+     "from": "-x"
+    }
+   ]
+  },
+  {
+   "title": "凸轮压到抬笔舵机上",
+   "note": "装的时候凸轮的臂朝后上方约 45°。\n拧上中心螺丝。\n网页记下 0° 和 90°，点“完成并归位”，拔电。",
+   "moves": [
+    {
+     "add": "cam",
+     "on": "lift_servo",
+     "from": "+x"
+    }
+   ]
+  },
+  {
+   "title": "装从动臂",
+   "note": "从下面套上主动臂的圆轴。\n左边正着装，右边翻面装。\n笔端两个圆环叠起来：左环在下，右环在上。",
+   "moves": [
+    {
+     "add": "right_rod",
+     "on": "right_arm",
+     "from": "-z"
+    },
+    {
+     "add": "left_rod",
+     "on": "left_arm",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "锁住两个关节",
+   "note": "垫片 10 放最下面，M3×12 从下往上拧。\n螺母放在主动臂上面的六角槽里。",
+   "moves": [
+    {
+     "add": [
+      "left_elbow_nut",
+      "right_elbow_nut"
+     ],
+     "on": "left_arm",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "left_washer",
+      "right_washer"
+     ],
+     "on": "left_rod",
+     "from": "-z"
+    },
+    {
+     "add": [
+      "left_elbow_screw",
+      "right_elbow_screw"
+     ],
+     "on": "left_washer",
+     "from": "-z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "平台放到两根立柱中间",
+   "note": "先在平台两侧的槽里放 M4 螺母，再放下平台。",
+   "moves": [
+    {
+     "add": [
+      "left_hinge_nut",
+      "right_hinge_nut"
+     ],
+     "on": "platform",
+     "from": "+z"
+    },
+    {
+     "add": "platform",
+     "on": "base",
+     "from": "+z"
+    }
+   ]
+  },
+  {
+   "title": "装转轴",
+   "note": "立柱孔塞衬套 11，外面加垫片 12，拧 M4×16。\n平台要能轻松上下摆。",
+   "moves": [
+    {
+     "add": "left_bush",
+     "on": "base",
+     "from": "-x"
+    },
+    {
+     "add": "right_bush",
+     "on": "base",
+     "from": "+x"
+    },
+    {
+     "add": "left_cap",
+     "on": "left_bush",
+     "from": "-x"
+    },
+    {
+     "add": "right_cap",
+     "on": "right_bush",
+     "from": "+x"
+    },
+    {
+     "add": "left_hinge_screw",
+     "on": "left_cap",
+     "from": "-x",
+     "by": "screw"
+    },
+    {
+     "add": "right_hinge_screw",
+     "on": "right_cap",
+     "from": "+x",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "装笔套和锁笔环",
+   "note": "笔套从下往上穿过两个圆环，叉口卡住左从动臂。\n上面套锁笔环，放进 M4 螺母。\nM4×16 先不拧紧。",
+   "moves": [
+    {
+     "add": "sleeve",
+     "on": "left_rod",
+     "from": "-z"
+    },
+    {
+     "add": "collar",
+     "on": "sleeve",
+     "from": "+z"
+    },
+    {
+     "add": "clamp_nut",
+     "on": "collar",
+     "from": "+z"
+    },
+    {
+     "add": "clamp_screw",
+     "on": "collar",
+     "from": [
+      -0.632,
+      -0.775,
+      0
+     ],
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "盖上仓盖",
+   "note": "先把 2 个 M3 螺母推进侧槽。\n拧 2 颗 M3×12。",
+   "moves": [
+    {
+     "add": "lid",
+     "on": "base",
+     "from": "+z"
+    },
+    {
+     "add": [
+      "lid_screw_left",
+      "lid_screw_right"
+     ],
+     "on": "lid",
+     "from": "+z",
+     "by": "screw"
+    }
+   ]
+  },
+  {
+   "title": "装笔",
+   "note": "网页里填笔杆直径，点“启用舵机”，手离开机器。\n再点“装笔位置”。\n笔尖刚碰到纸，拧紧锁笔螺丝。",
+   "moves": [
+    {
+     "add": "pen",
+     "on": "sleeve",
+     "from": "+z"
+    }
+   ],
+   "do": {
+    "tool": "hex_key",
+    "on": "clamp_screw",
+    "from": [
+     -0.632,
+     -0.775,
+     0
+    ]
+   }
+  }
+ ]
+}

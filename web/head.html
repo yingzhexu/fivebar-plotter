@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4a42">
+<title>五连杆写字机</title>
+<style>
+:root{--mat:#1f5148;--mat2:#2b6459;--matline:#3a7568;--matink:#a9cfc4;--bg:#f3f6f4;--card:#fff;--ink:#16211e;--mut:#566762;--line:#d6dfdb;--soft:#e9efec;--acc:#17695a;--accink:#fff;--tint:#dcece6;--red:#c8321f;--redsoft:#fbe9e5;--paper:#fff;--pen:#1a2b52;--ghost:#c3c9d4;--r:14px}
+@media(prefers-color-scheme:dark){:root{--mat:#16372f;--mat2:#1d463c;--matline:#2a584c;--matink:#86b0a4;--bg:#101614;--card:#19211e;--ink:#e9f0ed;--mut:#9aaba5;--line:#2d3a35;--soft:#232d29;--acc:#5cc3a9;--accink:#06231c;--tint:#21423a;--red:#d8432f;--redsoft:#3a1d18;--paper:#f4f3ee}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif}
+button,select,input,textarea{font:inherit;color:inherit;margin:0}
+button{cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,p{margin:0}
+h2{font-size:17px;line-height:1.35}
+.hint{font-size:14px;color:var(--mut)}
+.num{font-variant-numeric:tabular-nums}
+
+header{position:sticky;top:0;z-index:6;background:var(--mat);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px}
+header>div{flex:1;min-width:0}
+h1{font-size:17px;line-height:1.3}
+#status{font-size:14px;color:#cfe5de;display:flex;align-items:center;gap:7px}
+#status::before{content:"";width:9px;height:9px;border-radius:50%;background:#8fa8a0;flex:none}
+#status[data-c=ok]::before{background:#6fe0a8}#status[data-c=run]::before{background:#ffd257;animation:pulse 1.2s infinite}#status[data-c=bad]::before{background:#ff8d78}
+@keyframes pulse{50%{opacity:.3}}
+#estop{min-height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--red);color:#fff;font-weight:700}
+
+.btn{min-height:48px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500}
+.btn.main{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:650}
+.btn.danger{color:var(--red)}
+@media(hover:hover){.btn:not(.main):hover:enabled,.tile:hover:enabled{border-color:var(--acc)}.btn.main:hover:enabled{filter:brightness(1.08)}}
+.btn:active:enabled,.tile:active:enabled{transform:scale(.98)}
+
+.stage{background:var(--mat)}
+canvas{width:100%;display:block}
+canvas.draw{touch-action:none;cursor:crosshair}canvas.drag{touch-action:none;cursor:grab}
+.dock{background:var(--card);padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+#info{font-size:14px;color:var(--mut);min-height:21px}
+.top{display:flex;align-items:center;gap:8px}.top p{flex:1;min-width:0}
+.mini{min-height:44px;padding:0 14px;border:0;border-radius:11px;background:var(--soft);display:inline-flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}.mini .i{width:19px;height:19px}
+#warn{font-size:14px;color:var(--red)}
+#bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin:8px 0 0}#bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+#runs{display:flex;gap:8px;margin-top:10px}#runs .btn{flex:1}#runs .main{flex:2}
+.panel{padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;min-height:60px;border:0;background:none;color:var(--mut);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px}
+nav button[aria-selected=true]{color:var(--acc);font-weight:650}
+nav button:focus-visible{outline-offset:-4px}
+
+.stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.stack+.stack,.sec{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>.btn{flex:1 1 0;white-space:nowrap}
+.seg{display:flex;gap:3px;background:var(--soft);border-radius:13px;padding:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:none;color:var(--mut);padding:0 4px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:650;box-shadow:0 1px 3px #0002}
+textarea,select,input[type=number]{width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:11px 14px}
+textarea{resize:vertical;font-size:18px}
+label{display:block;font-size:14px;color:var(--mut)}
+label>textarea,label>select{margin-top:6px;color:var(--ink)}
+label output{float:right;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:36px;accent-color:var(--acc);display:block}
+.pick{border:2px dashed var(--line);border-radius:var(--r);padding:22px 16px;text-align:center;color:var(--ink);cursor:pointer;display:grid;gap:4px;justify-items:center;font-size:16px;font-weight:600}
+.pick small{font-size:14px;font-weight:400;color:var(--mut)}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}.pick:focus-within{outline:3px solid var(--acc);outline-offset:2px}.pick .i{width:28px;height:28px;color:var(--acc)}
+#pv{max-width:100%;max-height:110px;border-radius:8px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:12px 6px 10px;display:grid;gap:6px;justify-items:center;font-size:14px}
+.tile svg{width:40px;height:40px;fill:none;stroke:var(--pen);stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
+@media(prefers-color-scheme:dark){.tile svg{stroke:var(--ink)}}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 18px}
+.pad{position:relative;background:var(--mat);border-radius:var(--r);padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pad .btn{border-color:transparent;padding:6px;min-height:56px;font-size:15px;color:var(--ink)}
+.pad .btn:nth-child(1){grid-area:1/1}.pad .btn:nth-child(2){grid-area:1/3}.pad .btn:nth-child(3){grid-area:2/2}.pad .btn:nth-child(4){grid-area:3/1}.pad .btn:nth-child(5){grid-area:3/3}
+.pad .main{color:var(--accink)}.pad .btn:not(.main){background:var(--card)}
+.pad span{grid-area:1/2;align-self:center;text-align:center;font-size:13px;color:var(--matink)}.pad span+span{grid-area:3/2}
+.big{font-size:34px;line-height:1.2;font-weight:650;text-align:center}
+.jog{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.jog .btn{padding:8px 2px}
+.step{background:var(--tint);border-radius:var(--r);padding:14px;display:grid;gap:10px;font-size:15px}
+.set{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}.set>label{flex:1;font-size:16px;color:var(--ink)}.set small{display:block;font-size:13px;color:var(--mut)}
+.cal{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--line)}.cal:last-child{border:0}.cal span{flex:1}.cal small{display:block;font-size:13px;color:var(--mut)}.cal b{color:var(--acc);font-weight:650;padding-right:6px}.cal .btn{min-height:44px}
+.stp{display:flex;border:1px solid var(--line);border-radius:12px;background:var(--card);overflow:hidden;flex:none}
+.stp button{width:44px;min-height:46px;border:0;background:none;font-size:20px}.stp button:focus-visible,.stp input:focus-visible{outline-offset:-3px}
+.stp input{width:62px;min-height:46px;border:0;border-radius:0;padding:0;text-align:center;background:none;appearance:textfield;-moz-appearance:textfield;font-weight:600}
+.stp input::-webkit-inner-spin-button{appearance:none}
+#note{background:var(--redsoft);color:var(--ink);padding:10px 16px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:12px;width:max-content;max-width:calc(100vw - 32px);font-size:15px;z-index:9}
+#ask{position:fixed;inset:0;z-index:10;background:#0009;display:grid;place-items:center;padding:20px}
+#ask>div{background:var(--card);border-radius:18px;padding:22px;max-width:380px;width:100%;display:grid;gap:10px}#ask .row{margin-top:8px}
+
+@media(max-width:899px){.only .left{display:none}}
+@media(min-width:900px){
+body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+header{position:static;padding:10px 24px;background:color-mix(in srgb,var(--mat) 84%,#000)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(370px,31vw,440px);grid-template-rows:auto minmax(0,1fr)}
+#note{grid-column:1/-1;padding:10px 24px}
+.left{grid-row:2;display:flex;flex-direction:column;min-height:0;background:var(--mat)}
+.stage{flex:1;min-height:0;position:relative}canvas{position:absolute;inset:0;height:100%}
+.dock{margin:0 24px 24px;border:0;border-radius:18px;padding:14px 16px 14px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 20px;align-items:center}
+#runs{margin:0}#runs .btn{flex:none}#runs .main{min-width:150px}
+.right{grid-row:2;display:flex;flex-direction:column;min-height:0;background:var(--bg);border-left:1px solid var(--line)}
+nav{position:static;order:-1;border:0;border-bottom:1px solid var(--line)}nav button{border-bottom:3px solid transparent;border-top:3px solid transparent}nav button[aria-selected=true]{border-bottom-color:var(--acc)}
+.panel{flex:1;overflow:auto;padding:22px 24px 32px}
+#toast{bottom:130px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="i-draw" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><path d="M4 20V4l16 16zM8 16v-3l3 3z"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></symbol>
+<symbol id="i-img" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M4 17l5-5 4 4 3-3 4 4"/><circle cx="15.500" cy="8.500" r="1.200"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 010 11H8"/></symbol>
+<symbol id="i-bin" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+</defs></svg>
+<header><div><h1>五连杆写字机</h1><span id="status" role="status">正在连接…</span></div><button id="estop">急停</button></header>
+<main>
+<div id="note" hidden></div>
+<section class="left">
+  <div class="stage"><canvas id="cv" aria-label="画纸预览。手绘时可以直接在上面画，其他时候可以拖动图案"></canvas></div>
+  <div class="dock">
+    <div>
+    <div class="top"><p id="info" class="num"></p><button class="mini" id="undo"><svg class="i"><use href="#i-undo"/></svg>撤销</button><button class="mini" id="clear"><svg class="i"><use href="#i-bin"/></svg>清空</button></div>
+    <p id="warn" hidden></p>
+    <div id="bar"><i></i></div>
+    </div>
+    <div id="runs">
+      <button class="btn main" id="bLink" hidden>连接蓝牙</button>
+      <button class="btn main" id="bEnable">启用舵机</button>
+      <button class="btn main" id="bStart">开始画</button>
+      <button class="btn" id="bPause">暂停</button>
+      <button class="btn main" id="bResume">继续</button>
+      <button class="btn" id="bStop">停止并归位</button>
+    </div>
+  </div>
+</section>
+<section class="right">
+  <div class="panel" id="panel">
+  <div data-p="draw">
+    <div class="stack">
+    <div class="seg" id="src"><button data-s="hand">手绘</button><button data-s="text">文字</button><button data-s="shape">图形</button><button data-s="img">图片</button><button data-s="svg">SVG</button></div>
+    <p class="hint" data-src="hand">用手指或鼠标，直接在白纸上画。</p>
+    <div class="stack" data-src="text">
+      <label for="txt">要写的字，可以换行<textarea id="txt" rows="2" maxlength="200">你好</textarea></label>
+FONT_HERE
+      <button class="btn main" id="addText">放到纸上</button>
+    </div>
+    <div class="tiles" data-src="shape" id="shapes">
+      <button class="tile" data-k="circle"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15"/></svg>圆</button>
+      <button class="tile" data-k="star"><svg viewBox="0 0 40 40"><path d="M20 4l9.400 28.900L4.800 15h30.400L10.600 32.900z"/></svg>五角星</button>
+      <button class="tile" data-k="heart"><svg viewBox="0 0 40 40"><path d="M20 34C8 25 4 19 5 13c1.200-7 11-8 15-1 4-7 13.800-6 15 1 1 6-3 12-15 21z"/></svg>爱心</button>
+      <button class="tile" data-k="spiral"><svg viewBox="0 0 40 40"><path d="M20 20c2-3 6 0 4 4s-10 3-11-3 5-11 12-9 10 10 7 16-11 9-18 6S4 23 5 17 12 5 19 4"/></svg>螺旋</button>
+      <button class="tile" data-k="box"><svg viewBox="0 0 40 40"><path d="M6 6h28v28H6z"/></svg>50 mm 方框</button>
+    </div>
+    <div class="stack" data-src="img">
+      <label class="pick" for="fImg"><svg class="i" id="pi"><use href="#i-img"/></svg><img id="pv" alt="选好的图片" hidden><span id="pn">选一张图片</span><small>线条清楚、背景干净的效果最好</small><input type="file" id="fImg" accept="image/*"></label>
+      <label for="mode">画法<select id="mode"><option value="edge">描轮廓</option><option value="thin">描中线（线稿、手写字）</option><option value="hatch">排线填充</option></select></label>
+      <label>深浅界线<output id="oTh"></output><input type="range" id="th" min="20" max="235" value="128"></label>
+      <button class="btn main" id="addImg" disabled>放到纸上</button>
+    </div>
+    <div data-src="svg"><label class="pick" for="fSvg"><svg class="i"><use href="#i-draw"/></svg>选一个 SVG 文件<small>文字要先转成路径</small><input type="file" id="fSvg" accept=".svg,image/svg+xml"></label></div>
+    </div>
+    <div class="stack" id="adj">
+      <div><h2>调整图案</h2><p class="hint" id="adjHint"></p></div>
+      <label>大小<output id="oS"></output><input type="range" id="aS" min="5" max="250"></label>
+      <div class="two"><label>左右<output id="oX"></output><input type="range" id="aX" min="-50" max="50"></label><label>前后<output id="oY"></output><input type="range" id="aY" min="0" max="100"></label></div>
+      <label>旋转<output id="oR"></output><input type="range" id="aR" min="-180" max="180"></label>
+    </div>
+  </div>
+
+  <div data-p="move" hidden>
+    <div class="stack">
+      <h2>笔</h2>
+      <div class="row"><button class="btn" id="pUp"><svg class="i"><use href="#i-up"/></svg>写字抬笔</button><button class="btn" id="pDown"><svg class="i"><use href="#i-down"/></svg>写字落笔</button></div>
+      <button class="btn" id="pTop"><svg class="i"><use href="#i-up"/></svg>彻底抬笔</button>
+      <div class="step"><p><b>装笔</b>：先点“装笔位置”，让笔尖刚碰到纸，再拧紧锁笔螺丝。</p><button class="btn" id="pLoad">装笔位置</button></div>
+    </div>
+    <div class="stack">
+      <h2>移动</h2>
+      <div class="pad"><button class="btn" data-go="-50,72">左后角</button><button class="btn" data-go="50,72">右后角</button><button class="btn main" data-go="0,122">回中间</button><button class="btn" data-go="-50,172">左前角</button><button class="btn" data-go="50,172">右前角</button><span>靠近机器</span><span>靠近你</span></div>
+      <p class="hint">移动时笔的高度不变，记得先抬笔。<span id="goHint"></span></p>
+    </div>
+  </div>
+
+  <div data-p="cal" hidden>
+    <div class="stack" id="tune">
+      <div><h2>微调（减少抖动和变形）</h2><p class="hint">机器会画几种样子，每种旁边有编号。你挑最好的，它就记住。每一步换一张白纸。</p></div>
+      <p class="hint" id="tNow"></p>
+      <div class="step"><p id="tTxt"></p><button class="btn main" id="tGo"></button>
+        <div id="tPick" hidden><p id="tAsk" style="margin-bottom:10px"></p><div class="jog" id="tBtns"></div></div></div>
+      <div class="row"><button class="btn" id="tBack">上一步</button><button class="btn" id="tSkip">跳过这步</button></div>
+    </div>
+    <div class="stack">
+      <h2>检查准不准</h2>
+      <p class="hint">画一个 80 mm 的田字格，用尺子量四条边和对角线。</p>
+      <button class="btn" id="grid">把校准网格放到纸上</button>
+    </div>
+    <div class="stack">
+      <div><h2>校准记录</h2><p class="hint">自动保留最近 5 份，断电也在。画歪了就恢复以前的一份。</p></div>
+      <div id="cals"></div>
+    </div>
+    <div class="stack">
+      <div><h2>只校准凸轮</h2><p class="hint">笔抬不够高、蹭到纸，或者落笔碰不到纸时用。先放好纸、装好笔。左右臂的校准不会变。</p></div>
+      <button class="btn main" id="camGo">开始校准凸轮</button>
+      <div class="stack" id="camBox" hidden>
+        <p id="camNow" class="big num"></p>
+        <div class="jog" id="camJog"><button class="btn" data-d="-10">−10°</button><button class="btn" data-d="-1">−1°</button><button class="btn" data-d="1">+1°</button><button class="btn" data-d="10">+10°</button></div>
+        <div class="step"><p><b>1 写字落笔</b>　用负号往下放，笔尖碰到纸后<b>再点一次 −10°</b>，让笔自己压在纸上，凸轮就不用一直扛着重量：</p><div class="row"><button class="btn" data-set="0">定这里</button><button class="btn" data-try="camDown">试一下</button></div></div>
+        <div class="step"><p><b>2 写字抬笔</b>　用加号抬一点点，笔尖离纸 2～3 mm：</p><div class="row"><button class="btn" data-set="1">定这里</button><button class="btn" data-try="camUp">试一下</button></div></div>
+        <div class="step"><p><b>3 彻底抬笔</b>　再往上抬到最高，换纸、画完时用：</p><div class="row"><button class="btn" data-set="2">定这里</button><button class="btn" data-try="camTop">试一下</button></div></div>
+        <p class="hint" id="camTip"></p>
+        <button class="btn main" id="camEnd">完成并归位</button>
+      </div>
+    </div>
+    <div class="stack">
+      <div><h2>重新校准全部</h2><p class="hint">只有拆过舵盘或手臂才需要做。现在的校准会先存进上面的记录。</p></div>
+      <div class="step"><p><b>第 1 步</b>　让三个舵机转到正中间，再装舵盘：左右主动臂向外张开约 60°，凸轮的臂朝后上方约 45°。</p><button class="btn main" id="asm">进入安装模式</button></div>
+      <p><b>第 2 步</b>　告诉程序真实角度。三个都要记 0° 和 90°。</p>
+      <div class="seg" id="which"><button data-i="0">左臂</button><button data-i="1">右臂</button><button data-i="2">凸轮</button></div>
+      <p id="now" class="big num"></p>
+      <div class="jog" id="jog"><button class="btn" data-d="-10">−10°</button><button class="btn" data-d="-1">−1°</button><button class="btn" data-d="1">+1°</button><button class="btn" data-d="10">+10°</button></div>
+      <div class="step"><p id="hint0"></p><button class="btn" id="c0">记为 0°</button></div>
+      <div class="step"><p id="hint90"></p><button class="btn" id="c90">记为 90°</button></div>
+      <p><b>第 3 步</b>　三个都记完，再点下面。</p>
+      <button class="btn main" id="calDone">完成并归位</button>
+    </div>
+  </div>
+
+  <div data-p="set" hidden>
+    <div id="sets"></div>
+    <p class="hint" style="margin-top:14px">改完自动保存，断电也不会丢。</p>
+    <div class="sec stack"><p class="hint">恢复出厂设置会清掉校准，之后可以从“校准记录”里恢复。舵机没启用时才能点。</p><button class="btn danger" id="reset">恢复出厂设置</button></div>
+  </div>
+  </div>
+  <nav role="tablist"><button role="tab" data-t="draw"><svg class="i"><use href="#i-draw"/></svg>画图</button><button role="tab" data-t="move"><svg class="i"><use href="#i-move"/></svg>手动</button><button role="tab" data-t="cal"><svg class="i"><use href="#i-cal"/></svg>校准</button><button role="tab" data-t="set"><svg class="i"><use href="#i-set"/></svg>设置</button></nav>
+</section>
+</main>
+<div id="ask" role="dialog" aria-modal="true" aria-labelledby="askT" hidden><div><h2 id="askT"></h2><p id="askP" class="hint"></p><div class="row"><button class="btn" id="askN">取消</button><button class="btn main" id="askY"></button></div></div></div>
+<div id="toast" role="alert" hidden></div>

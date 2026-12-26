@@ -1,0 +1,338 @@
+// 手机网页，存在 ESP32 里，不需要外网
+#pragma once
+#include <pgmspace.h>
+static const char WEB_PAGE[] PROGMEM = R"HTML(<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>五连杆写字机</title>
+<style>
+:root{--bg:#eceef1;--card:#fff;--ink:#22262c;--mut:#5f6772;--line:#d3d8df;--acc:#c4520d;--accink:#fff;--soft:#f5f6f8;--red:#b3261e;--paper:#fffefb;--arm:#8d96a3}
+@media(prefers-color-scheme:dark){:root{--bg:#17191d;--card:#22252b;--ink:#eceef1;--mut:#a3abb7;--line:#3a3f48;--acc:#f08a45;--accink:#1d1206;--soft:#2b2f36;--red:#e0574d}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;display:flex;gap:12px;align-items:center}
+header div{flex:1;min-width:0}
+h1{font-size:16px;margin:0}
+#status{font-size:14px;color:var(--mut)}
+main{max-width:1060px;margin:0 auto;padding:16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.left{position:sticky;top:76px;align-self:start}}
+canvas{width:100%;display:block;border-radius:10px;border:1px solid var(--line);background:var(--card);touch-action:none;cursor:crosshair}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border-radius:9px;border:1px solid var(--line);background:var(--soft);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:600}
+button.stop{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.row>button{flex:1 1 auto}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+nav{display:flex;gap:4px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+nav button{flex:1;border:0;background:none;border-radius:0;border-bottom:3px solid transparent;padding:8px 4px;color:var(--mut)}
+nav button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--acc)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1;padding:8px;white-space:nowrap}
+.seg button[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);font-weight:600}
+textarea,select,input[type=number]{width:100%;min-height:44px;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:9px 12px}
+input[type=file]{width:100%}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
+label{display:block;margin-top:12px;font-size:14px;color:var(--mut)}
+label output{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+h2{font-size:16px;margin:20px 0 4px}h2:first-child{margin-top:0}
+p{margin:6px 0;font-size:14px;color:var(--mut)}
+#info{min-height:21px;font-variant-numeric:tabular-nums}
+#bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:10px}#bar i{display:block;height:100%;width:0;background:var(--acc)}
+#note{background:var(--card);border:1px solid var(--red);border-radius:10px;padding:10px 14px;grid-column:1/-1;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;max-width:90vw;font-size:14px;z-index:9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+</style>
+</head>
+<body>
+<header><div><h1>五连杆写字机</h1><span id="status" role="status">正在连接…</span></div><button class="stop" id="estop">急停</button></header>
+<main>
+<div id="note" hidden></div>
+<section class="left">
+  <canvas id="cv" aria-label="画纸预览，手绘时可直接在上面画"></canvas>
+  <p id="info"></p>
+  <div id="bar"><i></i></div>
+  <div class="row" id="runs">
+    <button class="main" id="bEnable">启用舵机</button>
+    <button class="main" id="bStart">开始画</button>
+    <button id="bPause">暂停</button>
+    <button class="main" id="bResume">继续</button>
+    <button id="bStop">停止并归位</button>
+  </div>
+</section>
+<section class="panel">
+  <nav role="tablist"><button role="tab" data-t="draw">画什么</button><button role="tab" data-t="move">手动</button><button role="tab" data-t="cal">校准</button><button role="tab" data-t="set">设置</button></nav>
+
+  <div data-p="draw">
+    <div class="seg" id="src"><button data-s="hand">手绘</button><button data-s="text">文字</button><button data-s="img">图片</button><button data-s="svg">SVG</button><button data-s="shape">图形</button></div>
+    <div data-src="hand"><p>用手指或鼠标直接在画纸上画。</p></div>
+    <div data-src="text">
+      <label for="txt">要写的字，可以换行</label><textarea id="txt" rows="2" maxlength="200">你好</textarea>
+      <label for="font">字体</label><select id="font"><option value='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'>黑体</option><option value='"Kaiti SC",STKaiti,KaiTi,"PingFang SC",serif'>楷体（手机没有时用黑体）</option><option value='"Snell Roundhand","Dancing Script",cursive'>英文手写体</option></select>
+      <div class="row"><button class="main" id="addText">放到纸上</button></div>
+    </div>
+    <div data-src="img">
+      <label for="fImg">选一张图片。线条清楚、背景干净的效果最好</label><input type="file" id="fImg" accept="image/*">
+      <label for="mode">画法</label><select id="mode"><option value="edge">描轮廓</option><option value="thin">描中线（适合线稿、手写字）</option><option value="hatch">排线填充</option></select>
+      <label>深浅界线<output id="oTh"></output><input type="range" id="th" min="20" max="235" value="128"></label>
+      <div class="row"><button class="main" id="addImg" disabled>放到纸上</button></div>
+    </div>
+    <div data-src="svg"><label for="fSvg">选一个 SVG 文件。文字要先转成路径</label><input type="file" id="fSvg" accept=".svg,image/svg+xml"></div>
+    <div data-src="shape"><div class="row" id="shapes"><button data-k="grid">校准网格</button><button data-k="box">50 mm 测试方框</button><button data-k="circle">圆</button><button data-k="star">五角星</button><button data-k="heart">爱心</button><button data-k="spiral">螺旋</button></div></div>
+    <div id="adj">
+      <h2>调整最后放的图案</h2>
+      <label>大小<output id="oS"></output><input type="range" id="aS" min="5" max="250"></label>
+      <div class="grid"><label>左右<output id="oX"></output><input type="range" id="aX" min="-50" max="50"></label><label>前后<output id="oY"></output><input type="range" id="aY" min="0" max="100"></label></div>
+      <label>旋转<output id="oR"></output><input type="range" id="aR" min="-180" max="180"></label>
+    </div>
+    <div class="row"><button id="undo">撤销一步</button><button id="clear">清空画纸</button></div>
+  </div>
+
+  <div data-p="move" hidden>
+    <h2>笔</h2><div class="row"><button id="pUp">抬笔</button><button id="pDown">落笔</button><button id="pLoad">装笔位置</button></div>
+    <p>装笔：先点“装笔位置”，笔尖刚碰到纸时拧紧锁笔螺丝。</p>
+    <h2>移动</h2><div class="row"><button data-go="0,122">回中间</button><button data-go="-50,72">左后角</button><button data-go="50,72">右后角</button><button data-go="-50,172">左前角</button><button data-go="50,172">右前角</button></div>
+    <p>前后以你面对机器坐着为准：靠近机器是后，靠近你是前。移动时笔保持当前的高度，先抬笔再移动。</p>
+  </div>
+
+  <div data-p="cal" hidden>
+    <h2>1. 舵机转到安装角度</h2>
+    <p>先别装臂和凸轮。点下面的按钮，三个舵机会转到正中间。</p>
+    <div class="row"><button class="main" id="asm">进入安装模式</button></div>
+    <p>然后装上舵盘：左右主动臂从正前方向外张开约 60°；凸轮的臂朝后上方，约 45°。齿位对不准没关系，选最接近的。先不要装从动臂。</p>
+    <h2>2. 告诉程序真实角度</h2>
+    <div class="seg" id="which"><button data-i="0">左臂</button><button data-i="1">右臂</button><button data-i="2">凸轮</button></div>
+    <p id="now"></p>
+    <div class="row" id="jog"><button data-d="-10">−10°</button><button data-d="-1">−1°</button><button data-d="1">+1°</button><button data-d="10">+10°</button></div>
+    <p id="hint0"></p><div class="row"><button id="c0">记为 0°</button></div>
+    <p id="hint90"></p><div class="row"><button id="c90">记为 90°</button></div>
+    <p>每个舵机记完 0° 和 90° 就校准好了，方向装反也会自动算对。三个都做完，点“完成并归位”，再断电装从动臂。</p>
+    <div class="row"><button class="main" id="calDone">完成并归位</button></div>
+    <h2>恢复</h2><div class="row"><button id="reset">恢复出厂设置</button></div>
+  </div>
+
+  <div data-p="set" hidden>
+    <div class="grid" id="sets"></div>
+    <p>改完离开输入框就会保存，断电也不会丢。</p>
+  </div>
+</section>
+</main>
+<div id="toast" role="alert" hidden></div>
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const AX=50,U0=72,SZ=100,SPAN=72,L1=75,L2=125,D2R=Math.PI/180,MAXP=12000;
+let S=null,items=[],live=null,tab="draw",src="hand",wi=0,busy=false,out=[],outLen=0,cut=false,raw=null,misses=0;
+
+/* ---------- 和 ESP32 通信 ---------- */
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3500)}
+async function post(p,args,body){
+  const c=new AbortController,k=setTimeout(()=>c.abort(),6000);
+  try{
+    const r=await fetch("/api/"+p,{method:"POST",signal:c.signal,headers:{"Content-Type":body==null?"application/x-www-form-urlencoded":"text/plain"},body:body==null?new URLSearchParams(args||{}).toString()||"_=1":body});
+    const j=await r.json();if(!j.ok)throw Error(j.msg||"没有成功");return j;
+  }catch(e){throw e.name=="AbortError"||e instanceof TypeError?Error("连不上写字机，检查 Wi-Fi"):e}finally{clearTimeout(k)}
+}
+async function cmd(p,args){try{const j=await post(p,args);if(j.msg)toast(j.msg);await poll();return true}catch(e){toast(e.message);return false}}
+async function poll(){
+  const c=new AbortController,k=setTimeout(()=>c.abort(),3000);
+  try{const r=await fetch("/api/state",{signal:c.signal});S=await r.json();misses=0}catch(e){if(++misses>2)S=null}finally{clearTimeout(k)}
+  show();
+}
+(async function loop(){if(!document.hidden)await poll();setTimeout(loop,S&&(S.st=="job"||S.st=="move")?200:600)})();
+
+/* ---------- 线条处理 ---------- */
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function simplify(p,e){
+  if(p.length<3)return p;const keep=new Uint8Array(p.length),st=[[0,p.length-1]];keep[0]=keep[p.length-1]=1;
+  while(st.length){const[a,b]=st.pop(),A=p[a],B=p[b],dx=B[0]-A[0],dy=B[1]-A[1],q=dx*dx+dy*dy;let m=e,k=-1;
+    for(let i=a+1;i<b;i++){const t=q?Math.max(0,Math.min(1,((p[i][0]-A[0])*dx+(p[i][1]-A[1])*dy)/q)):0,d=Math.hypot(p[i][0]-A[0]-t*dx,p[i][1]-A[1]-t*dy);if(d>m){m=d;k=i}}
+    if(k>0){keep[k]=1;st.push([a,k],[k,b])}}
+  return p.filter((_,i)=>keep[i]);
+}
+function clip(p){ // 裁到可画范围，超出时断成几笔
+  const r=[];let cur=null;
+  for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],d=[b[0]-a[0],b[1]-a[1]];let t0=0,t1=1,ok=true;
+    for(const[n,q]of[[-d[0],a[0]+AX],[d[0],AX-a[0]],[-d[1],a[1]],[d[1],SZ-a[1]]]){if(n==0){if(q<0)ok=false}else{const t=q/n;if(n<0)t0=Math.max(t0,t);else t1=Math.min(t1,t)}}
+    if(!ok||t0>t1){cur=null;cut=true;continue}
+    if(t0>0||t1<1)cut=true;
+    const A=[a[0]+d[0]*t0,a[1]+d[1]*t0],B=[a[0]+d[0]*t1,a[1]+d[1]*t1];
+    if(!cur||t0>0){cur=[A];r.push(cur)}cur.push(B);if(t1<1)cur=null}
+  return r;
+}
+function order(s){ // 每次接着画最近的一笔，少走空路
+  const r=[],used=new Uint8Array(s.length);let at=[0,50];
+  for(let k=0;k<s.length;k++){let b=-1,rev=false,m=1e9;
+    for(let i=0;i<s.length;i++){if(used[i])continue;const d0=dist(at,s[i][0]),d1=dist(at,s[i][s[i].length-1]);if(d0<m){m=d0;b=i;rev=false}if(d1<m){m=d1;b=i;rev=true}}
+    used[b]=1;const p=rev?[...s[b]].reverse():s[b],l=r[r.length-1];
+    if(l&&m<.25)l.push(...p.slice(m<.01?1:0));else r.push([...p]);at=p[p.length-1]}
+  return r;
+}
+function place(it){const c=Math.cos(it.r*D2R),s=Math.sin(it.r*D2R),k=it.s/100;return it.p.map(l=>l.map(([x,y])=>[it.x+k*(x*c-y*s),it.y+k*(x*s+y*c)]))}
+function rebuild(){
+  cut=false;let s=[],keep=[];
+  for(const it of items)for(const l of place(it))for(const c of clip(l)){const q=simplify(c,.06);if(q.length>1)(it.k?keep:s).push(q)}
+  if(s.length<2500)s=order(s);
+  s=s.concat(keep);   // 汉字按笔顺写，不重新排
+  out=s;outLen=0;for(const l of s)for(let i=1;i<l.length;i++)outLen+=dist(l[i-1],l[i]);
+  show();
+}
+function addItem(p,size,han){ // 居中，长边缩放到 size mm
+  p=p.filter(l=>l.length>1);if(!p.length){toast("没有找到可以画的线条");return}
+  let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const l of p)for(const[x,y]of l){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}
+  const k=size/Math.max(c-a,d-b,1e-6);
+  items.push({p:p.map(l=>l.map(([x,y])=>[(x-(a+c)/2)*k,(y-(b+d)/2)*k])),x:0,y:50,s:100,r:0,k:!!han});syncAdj();rebuild();
+}
+
+/* ---------- 点阵转线条：细化成单线再描出来 ---------- */
+function thin(g,w,h){
+  let ch=true;const at=(x,y)=>g[y*w+x];
+  while(ch){ch=false;for(let s=0;s<2;s++){const del=[];
+    for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){if(!at(x,y))continue;
+      const n=[at(x,y-1),at(x+1,y-1),at(x+1,y),at(x+1,y+1),at(x,y+1),at(x-1,y+1),at(x-1,y),at(x-1,y-1)];let b=0,a=0;
+      for(let i=0;i<8;i++){b+=n[i];if(!n[i]&&n[(i+1)%8])a++}
+      if(b>=2&&b<=6&&a==1&&(s?!(n[0]&&n[2]&&n[6])&&!(n[0]&&n[4]&&n[6]):!(n[0]&&n[2]&&n[4])&&!(n[2]&&n[4]&&n[6])))del.push(y*w+x)}
+    if(del.length)ch=true;for(const i of del)g[i]=0}}
+  return g;
+}
+function trace(g,w,h,spur){
+  const N=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,1],[-1,-1],[1,-1]],on=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&g[y*w+x];
+  const nb=i=>{const x=i%w,y=(i-x)/w,r=[];for(let k=0;k<8;k++){const[a,b]=N[k];if(on(x+a,y+b)&&(k<4||!on(x+a,y)&&!on(x,y+b)))r.push((y+b)*w+x+a)}return r};
+  const seen=new Set,key=(a,b)=>a<b?a*w*h+b:b*w*h+a,nodes=[],rest=[],res=[];
+  for(let i=0;i<w*h;i++)if(g[i]){const d=nb(i).length;(d==2?rest:nodes).push(i);if(!d)res.push([[i%w,(i/w|0)],[i%w+.6,(i/w|0)]])}
+  const walk=(a,b)=>{const p=[a];let pre=a,cur=b;seen.add(key(a,b));for(;;){p.push(cur);const n=nb(cur);if(n.length!=2)break;const nx=n[0]==pre?n[1]:n[0];if(seen.has(key(cur,nx)))break;seen.add(key(cur,nx));pre=cur;cur=nx}return p};
+  const put=p=>{const da=nb(p[0]).length,db=nb(p[p.length-1]).length;if(p.length<spur&&(da==1&&db>2||db==1&&da>2))return;
+    let q=p.map(i=>[i%w,(i/w|0)]);for(let k=0;k<2;k++)q=q.map((c,i)=>i&&i<q.length-1?[(q[i-1][0]+2*c[0]+q[i+1][0])/4,(q[i-1][1]+2*c[1]+q[i+1][1])/4]:c);res.push(simplify(q,.35))};
+  for(const i of nodes)for(const j of nb(i))if(!seen.has(key(i,j)))put(walk(i,j));
+  for(const i of rest)for(const j of nb(i))if(!seen.has(key(i,j)))put(walk(i,j));
+  return res;
+}
+function bits(ctx,w,h,test){const d=ctx.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4,a=d[i+3]/255;g[y*w+x]=test(255-a*(255-(d[i]*.3+d[i+1]*.59+d[i+2]*.11)))?1:0}return g}
+function textLines(t,font){
+  const ls=t.replace(/\s+$/,"").split("\n");if(!t.trim())return[];
+  const c=document.createElement("canvas"),x=c.getContext("2d",{willReadFrequently:true});let f=110;x.font=f+"px "+font;
+  let w=Math.max(...ls.map(l=>x.measureText(l).width));const k=Math.min(1,Math.sqrt(1.3e6/((w+60)*ls.length*f*1.35)),4000/w);f*=k;
+  c.width=Math.ceil(w*k+60);c.height=Math.ceil(ls.length*f*1.35+40);x.font=f+"px "+font;x.textBaseline="middle";ls.forEach((l,i)=>x.fillText(l,30,20+f*1.35*(i+.5)));
+  return trace(thin(bits(x,c.width,c.height,v=>v<128),c.width,c.height),c.width,c.height,f*.07);
+}
+function imgLines(){
+  const m=$("#mode").value,th=+$("#th").value,k=Math.min(1,420/Math.max(raw.width,raw.height)),w=Math.max(3,Math.round(raw.width*k))+4,h=Math.max(3,Math.round(raw.height*k))+4;
+  const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(raw,2,2,w-4,h-4);
+  const g=bits(x,w,h,v=>v<th);
+  if(m=="thin")return trace(thin(g,w,h),w,h,5);
+  if(m=="hatch"){const r=[],st=Math.max(2,Math.round(Math.max(w,h)/90));for(let y=st,n=0;y<h;y+=st,n++){const row=[];let a=-1;for(let i=0;i<=w;i++){const o=i<w&&g[y*w+i];if(o&&a<0)a=i;if(!o&&a>=0){if(i-a>1)row.push([[a,y],[i-1,y]]);a=-1}}r.push(...(n%2?row.reverse().map(l=>l.reverse()):row))}return r}
+  const e=new Uint8Array(w*h);for(let y=1;y<h-1;y++)for(let i=1;i<w-1;i++){const q=y*w+i;e[q]=g[q]&&(!g[q-1]||!g[q+1]||!g[q-w]||!g[q+w])?1:0}
+  return trace(thin(e,w,h),w,h,3).filter(l=>{let s=0;for(let i=1;i<l.length;i++)s+=dist(l[i-1],l[i]);return s>4});
+}
+
+/* ---------- SVG：只取几何形状，其他内容一律不要 ---------- */
+function svgLines(txt){
+  const doc=new DOMParser().parseFromString(txt,"image/svg+xml"),root=doc.documentElement;
+  if(doc.querySelector("parsererror")||root.localName!="svg")throw Error("这不是能读懂的 SVG 文件");
+  const NS="http://www.w3.org/2000/svg",G=["path","rect","circle","ellipse","line","polyline","polygon"],AT=["d","x","y","x1","y1","x2","y2","cx","cy","r","rx","ry","width","height","points","transform"];
+  const host=document.createElementNS(NS,"svg");host.setAttribute("style","position:absolute;left:-9999px;top:0;width:100px;height:100px");
+  const copy=(from,to)=>{for(const e of from.children){const t=e.localName;if(t!="g"&&t!="a"&&t!="svg"&&!G.includes(t))continue;
+    if(e.getAttribute("display")=="none"||/display\s*:\s*none/.test(e.getAttribute("style")||""))continue;
+    const n=document.createElementNS(NS,G.includes(t)?t:"g");for(const a of AT)if(e.hasAttribute(a)&&(G.includes(t)||a=="transform"))n.setAttribute(a,e.getAttribute(a));to.append(n);if(!G.includes(t))copy(e,n)}};
+  copy(root,host);document.body.append(host);const res=[];
+  try{const b=host.getBBox(),big=Math.max(b.width,b.height)||1;
+    for(const e of host.querySelectorAll(G.join())){let L=0;try{L=e.getTotalLength()}catch(_){}if(!L)continue;
+      const m=e.getCTM(),sc=Math.sqrt(Math.abs(m.a*m.d-m.b*m.c))||1,n=Math.min(6000,Math.max(2,Math.ceil(L*sc/(big*sc0(host))*500))),st=L/n;let l=[],pv=null;
+      for(let i=0;i<=n;i++){const q=e.getPointAtLength(L*i/n);if(pv&&Math.hypot(q.x-pv.x,q.y-pv.y)>st*1.02+1e-4*big){if(l.length>1)res.push(l);l=[]}l.push([m.a*q.x+m.c*q.y+m.e,m.b*q.x+m.d*q.y+m.f]);pv=q}
+      if(l.length>1)res.push(l)}
+  }finally{host.remove()}
+  return res;
+}
+function sc0(h){const m=h.getCTM&&h.getCTM();return m?Math.abs(m.a)||1:1}
+
+/* ---------- 内置图形 ---------- */
+const curve=(n,f)=>Array.from({length:n+1},(_,i)=>f(i/n*2*Math.PI));
+const GRID=[[[-40,10],[40,10]],[[40,50],[-40,50]],[[-40,90],[40,90]],[[40,90],[40,10]],[[0,10],[0,90]],[[-40,90],[-40,10]],curve(24,a=>[-20+4*Math.cos(a),30+4*Math.sin(a)])]; // 位置固定，靠里靠左的格子里有个小圆，用来认方向
+const SH={box:()=>[[[0,0],[50,0],[50,50],[0,50],[0,0]]],circle:()=>[curve(90,a=>[Math.cos(a),Math.sin(a)])],star:()=>[curve(5,a=>[Math.sin(2*a),-Math.cos(2*a)])],
+heart:()=>[curve(100,t=>[16*Math.sin(t)**3,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))])],spiral:()=>[curve(500,t=>[t*Math.cos(t*8),t*Math.sin(t*8)])]};
+
+/* ---------- 画面 ---------- */
+const cv=$("#cv"),cx=cv.getContext("2d");let K=1,OX=0,OY=0;
+function paint(){
+  const W=cv.clientWidth,H=Math.round(W*1.12),r=devicePixelRatio||1;if(cv.width!=Math.round(W*r)||cv.height!=Math.round(H*r)){cv.width=Math.round(W*r);cv.height=Math.round(H*r);cv.style.height=H+"px"}
+  const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  K=W/172;OX=W/2;OY=H-6*K-(U0+SZ)*K;cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);
+  const X=x=>OX+x*K,Y=u=>OY+u*K;cx.lineJoin=cx.lineCap="round";
+  cx.fillStyle=css("--paper");cx.strokeStyle=css("--line");cx.lineWidth=1;cx.fillRect(X(-AX),Y(U0),SZ*K,SZ*K);cx.strokeRect(X(-AX),Y(U0),SZ*K,SZ*K);
+  cx.strokeStyle="#e4e2dc";cx.beginPath();for(let i=25;i<100;i+=25){cx.moveTo(X(i-50),Y(U0));cx.lineTo(X(i-50),Y(172));cx.moveTo(X(-50),Y(U0+i));cx.lineTo(X(50),Y(U0+i))}cx.stroke();
+  const line=(l,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();l.forEach((p,i)=>i?cx.lineTo(X(p[0]),Y(p[1]+U0)):cx.moveTo(X(p[0]),Y(p[1]+U0)));cx.stroke()};
+  const run=S&&(S.st=="job"||S.st=="paused")&&S.total>0;let left=run?S.done:0;
+  for(const l of out){line(l,run?"#c9c5bb":"#2b3f63",1.8);
+    if(run&&left>0){const d=[l[0]];for(let i=1;i<l.length&&left>0;i++){const s=dist(l[i-1],l[i]),t=Math.min(1,left/(s||1));d.push([l[i-1][0]+(l[i][0]-l[i-1][0])*t,l[i-1][1]+(l[i][1]-l[i-1][1])*t]);left-=s}line(d,"#1f4fa8",2.2)}}
+  if(live)line(live,"#2b3f63",1.8);
+  const a=S&&S.st!="off"?S.a:[47.3,47.3],el=i=>{const s=i?1:-1;return[s*(SPAN/2+L1*Math.sin(a[i]*D2R)),L1*Math.cos(a[i]*D2R)]},A=el(0),B=el(1);
+  const vx=B[0]-A[0],vu=B[1]-A[1],h=Math.hypot(vx,vu),q=L2*L2-h*h/4;cx.globalAlpha=S&&S.st!="off"?.75:.3;
+  const bar=(p,c,w)=>{cx.strokeStyle=c;cx.lineWidth=w*K;cx.beginPath();cx.moveTo(X(p[0][0]),Y(p[0][1]));cx.lineTo(X(p[1][0]),Y(p[1][1]));cx.stroke()},arm=css("--arm");
+  bar([[-36,0],A],arm,5);bar([[36,0],B],arm,5);
+  if(q>0){const t=Math.sqrt(q)/h,E=[(A[0]+B[0])/2-vu*t,(A[1]+B[1])/2+vx*t];bar([A,E],arm,2.5);bar([B,E],arm,2.5);cx.fillStyle=css("--acc");cx.beginPath();cx.arc(X(E[0]),Y(E[1]),(S&&S.cam>30?4:2.6)*K,0,7);cx.fill()}
+  cx.fillStyle=css("--ink");for(const x of[-36,36]){cx.beginPath();cx.arc(X(x),Y(0),3.5*K,0,7);cx.fill()}cx.globalAlpha=1;
+}
+const NAME={off:"舵机没启用",starting:"舵机启动中…",idle:"准备好了",job:"正在画",paused:"已暂停，笔已抬起",move:"移动中…",servo:"校准模式"};
+function show(){
+  const st=S?S.st:"";$("#status").textContent=S?(S.pausing?"正在暂停…":S.ending?"正在归位…":NAME[st]):"没有连上写字机";
+  $("#bEnable").hidden=!(st=="off");$("#bStart").hidden=!["idle","starting","move"].includes(st);$("#bStart").disabled=st!="idle"||!out.length||busy;
+  $("#bPause").hidden=st!="job"||!!S.ending;$("#bPause").disabled=!!(S&&S.pausing);$("#bResume").hidden=st!="paused";$("#bStop").hidden=!(st=="job"&&!S.ending||st=="paused");
+  const run=S&&(st=="job"||st=="paused")&&S.total>0,n=out.reduce((a,l)=>a+l.length,0),sp=S?S.cfg.speed:25;
+  $("#bar i").style.width=run?Math.min(100,S.done/S.total*100)+"%":"0";
+  const min=(outLen/sp*1.25+out.length*2)/60;
+  $("#info").textContent=run?`画了 ${Math.round(S.done/S.total*100)}%`:out.length?`${out.length} 笔，线长 ${(outLen/1000).toFixed(2)} m，${min<1?"不到 1":"约 "+Math.round(min)} 分钟`+(n>MAXP?"。线条太多，请缩小或换简单的图":cut?"。超出画纸的部分会被裁掉":""):"画纸是空的，在右边或下面选要画的内容";
+  if(S){const t=S.note||"";$("#note").hidden=!t;$("#note").textContent=t;
+    $$('[data-p=move] button').forEach(b=>b.disabled=st!="idle");$$("#jog button,#c0,#c90").forEach(b=>b.disabled=st!="servo"&&!(st=="idle"&&b.dataset.d));$("#calDone").disabled=st!="servo";$("#asm").disabled=st!="off";$("#reset").disabled=st!="off";
+    $("#now").textContent=st=="off"?"先进入安装模式":`现在约 ${Math.round(S.a[wi])}°（脉宽 ${S.us[wi]} µs）`;
+    for(const[k]of SET){const e=$("#s_"+k);if(e&&document.activeElement!=e)e.value=S.cfg[k]}}
+  const lock=run||busy;$$("[data-p=draw] button,[data-p=draw] input").forEach(b=>{if(b.id!="addImg")b.disabled=lock});$("#addImg").disabled=lock||!raw;
+  paint();
+}
+function syncAdj(){const it=items[items.length-1];$("#adj").hidden=!it;if(!it)return;$("#aS").value=it.s;$("#aX").value=it.x;$("#aY").value=it.y;$("#aR").value=it.r;adjText(it)}
+function adjText(it){$("#oS").textContent=it.s+"%";$("#oX").textContent=Math.round(it.x)+" mm";$("#oY").textContent=Math.round(it.y)+" mm";$("#oR").textContent=it.r+"°"}
+
+/* ---------- 操作 ---------- */
+let rq=0;for(const[id,k]of[["aS","s"],["aX","x"],["aY","y"],["aR","r"]])$("#"+id).oninput=e=>{const it=items[items.length-1];if(!it)return;it[k]=+e.target.value;adjText(it);cancelAnimationFrame(rq);rq=requestAnimationFrame(rebuild)};
+const canEdit=()=>!busy&&!(S&&(S.st=="job"||S.st=="paused"));
+const at=e=>{const r=cv.getBoundingClientRect();return[Math.max(-AX,Math.min(AX,(e.clientX-r.left-OX)/K)),Math.max(0,Math.min(SZ,(e.clientY-r.top-OY)/K-U0))]};
+cv.onpointerdown=e=>{if(src!="hand"||tab!="draw"||!canEdit()||!e.isPrimary)return;const r=cv.getBoundingClientRect(),y=(e.clientY-r.top-OY)/K;if(y<U0)return;cv.setPointerCapture(e.pointerId);live=[at(e)]};
+cv.onpointermove=e=>{if(!live||!e.isPrimary)return;const ev=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of ev.length?ev:[e]){const p=at(q);if(dist(p,live[live.length-1])>.25)live.push(p)}paint()};
+cv.onpointerup=cv.onpointercancel=()=>{if(!live)return;const l=live;live=null;if(l.length==1)l.push([l[0][0]+(l[0][0]>49?-.3:.3),l[0][1]]);let a=0,b=0;for(const p of l){a+=p[0]/l.length;b+=p[1]/l.length}items.push({p:[l.map(p=>[p[0]-a,p[1]-b])],x:a,y:b,s:100,r:0});syncAdj();rebuild()};
+$("#undo").onclick=()=>{items.pop();syncAdj();rebuild()};$("#clear").onclick=()=>{items=[];syncAdj();rebuild()};
+$("#addText").onclick=()=>addItem(textLines($("#txt").value,$("#font").value),80);
+$$("#shapes button").forEach(b=>b.onclick=()=>b.dataset.k=="grid"?(items=[{p:GRID.map(l=>l.map(q=>[...q])),x:0,y:0,s:100,r:0}],syncAdj(),rebuild()):addItem(SH[b.dataset.k](),b.dataset.k=="box"?50:80));
+$("#fImg").onchange=async e=>{const f=e.target.files[0];if(!f)return;const i=new Image,u=URL.createObjectURL(f);try{i.src=u;await i.decode();raw=i}catch(_){raw=null;toast("打不开这张图片")}show()};
+$("#addImg").onclick=()=>addItem(imgLines(),90);$("#th").oninput=e=>$("#oTh").textContent=e.target.value;$("#oTh").textContent=128;
+$("#fSvg").onchange=async e=>{const f=e.target.files[0];if(!f)return;try{addItem(svgLines(await f.text()),90)}catch(x){toast(x.message)}e.target.value=""};
+$("#bStart").onclick=async()=>{
+  const n=out.reduce((a,l)=>a+l.length,0);if(n>MAXP){toast("线条太多，请缩小或换简单的图");return}
+  busy=true;show();
+  try{await post("begin");let b="",c=0;
+    for(const l of out){let i=0;for(const[x,y]of l){b+=`${i++?"L":"M"} ${Math.round(x*10)} ${Math.round((y+U0)*10)} `;if(b.length>2500){await post("add",null,b);b="";$("#info").textContent=`正在发送 ${Math.round(c/n*100)}%`}c++}}
+    if(b)await post("add",null,b);await post("start")}catch(e){toast(e.message)}
+  busy=false;poll();
+};
+$("#estop").onclick=()=>cmd("estop");$("#bEnable").onclick=()=>cmd("enable");$("#bPause").onclick=()=>cmd("pause");$("#bResume").onclick=()=>cmd("resume");$("#bStop").onclick=()=>cmd("stop");
+$("#pUp").onclick=()=>cmd("pen",{cam:S.cfg.camUp});$("#pDown").onclick=()=>cmd("pen",{cam:S.cfg.camDown});$("#pLoad").onclick=()=>cmd("pen",{cam:0});
+$$("[data-go]").forEach(b=>b.onclick=()=>{const[x,u]=b.dataset.go.split(",");cmd("go",{x,u})});
+const pick=(sel,a,v,attr)=>$$(sel).forEach(b=>b.setAttribute(attr,b.dataset[a]==v));
+function setTab(t){tab=t;pick("nav button","t",t,"aria-selected");$$("[data-p]").forEach(p=>p.hidden=p.dataset.p!=t)}
+function setSrc(s){src=s;pick("#src button","s",s,"aria-pressed");$$("[data-src]").forEach(p=>p.hidden=p.dataset.src!=s)}
+function setWhich(i){wi=+i;pick("#which button","i",i,"aria-pressed");$("#hint0").textContent=wi==2?"转到凸轮的臂水平朝后（指向电路仓），然后点：":"转到主动臂指向正前方（离开机器的方向），然后点：";$("#hint90").textContent=wi==2?"再转到凸轮的臂竖直朝上，然后点：":`再转到主动臂指向正${wi?"右":"左"}方，然后点：`;if(S)show()}
+$$("nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));$$("#src button").forEach(b=>b.onclick=()=>setSrc(b.dataset.s));$$("#which button").forEach(b=>b.onclick=()=>setWhich(b.dataset.i));
+$("#asm").onclick=()=>cmd("enable",{assembly:1});
+$$("#jog button").forEach(b=>b.onclick=()=>cmd("servo",{i:wi,us:Math.max(500,Math.min(2500,S.us[wi]+b.dataset.d*S.cfg.k[wi]))}));
+$("#c0").onclick=()=>cmd("cal",{i:wi,deg:0});$("#c90").onclick=()=>cmd("cal",{i:wi,deg:90});$("#calDone").onclick=()=>cmd("home");
+$("#reset").onclick=()=>{if(confirm("恢复出厂设置？校准会清掉，要重新做。"))cmd("reset")};
+const SET=[["penD","笔杆直径 mm",7,12,.1],["speed","画线速度 mm/s",2,80,1],["travel","空走速度 mm/s",5,120,1],["accel","加速度 mm/s²",20,600,10],["camUp","抬笔角度 °",40,108,1],["camDown","落笔角度 °",-15,30,1],["slackL","左臂虚位补偿 °",0,5,.1],["slackR","右臂虚位补偿 °",0,5,.1]];
+for(const[k,n,a,b,s]of SET){const l=document.createElement("label");l.textContent=n;const i=document.createElement("input");Object.assign(i,{type:"number",id:"s_"+k,min:a,max:b,step:s,inputMode:"decimal"});i.onchange=()=>cmd("set",{k,v:i.value}).then(()=>i.blur());l.append(i);$("#sets").append(l)}
+setTab("draw");setSrc("hand");setWhich(0);syncAdj();rebuild();addEventListener("resize",paint);
+</script>
+</body>
+</html>
+)HTML";

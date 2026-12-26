@@ -1,0 +1,28 @@
+partdown 3
+part "SG90 舵机" {
+  material "ABS"
+  color "#2f6fd6"
+  mass 9 g
+  bought
+  designation "SG90 180° 舵机"
+  // rough: 长宽和孔距来自用户给的商品图（误差 0.5–1 mm）；耳片到输出轴顶的高度还没量
+  param body_l = 23 mm "机身长"
+  param body_w = 12.3 mm "机身宽"
+  param hole_gap = 27.5 mm "安装孔距"
+  let mid = -5.4 mm
+  // 机身，原点在输出轴与耳片下表面的交点
+  sketch body_plan on xy(-18.4 mm) { outline = rect(body_l, body_w, center: [mid, 0], corner: 0.8 mm) }
+  body = extrude(body_plan, 22.7 mm)
+  // 两侧安装耳片
+  sketch ear_plan on xy(-2.5 mm) { outline = rect(32 mm, 11.8 mm, center: [mid, 0], corner: 0.8 mm) }
+  ears = extrude(ear_plan, 2.5 mm)
+  // 齿轮凸台
+  sketch hump_plan on body.top { outline = circle(d: 11.8 mm) + circle(d: 5.6 mm, center: [-6.4 mm, 0]) }
+  hump = extrude(hump_plan, 4 mm)
+  // 输出轴
+  sketch shaft_plan on hump.end { outline = circle(d: 4.6 mm) }
+  shaft = extrude(shaft_plan, 3.2 mm)
+  // 安装孔
+  ear_holes = hole(ears.top, at: [[mid - hole_gap / 2, 0], [mid + hole_gap / 2, 0]], d: 2.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

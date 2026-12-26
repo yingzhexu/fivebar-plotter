@@ -1,0 +1,68 @@
+partdown 3
+part "活动平台" {
+  material "PLA"
+  color "#f3f2ee"
+  made by print(walls: 4, infill: 35)
+  or made by print(process: "SLS"), material "PA12"
+  use servo = part("sg90.part")
+  param span = 72 mm in 68..80 mm "两个舵机轴距"
+  param thick = 4 mm in 4..6 mm "板厚"
+  param slot_gap = 0.3 mm in 0.1..0.5 mm "舵机槽单边间隙"
+  param hinge_y = 38 mm "转轴到舵机轴的距离"
+  param cam_y = -4 mm "凸轮位置"
+  param nose_r = 3 mm "凸轮接触头半径"
+  param cam_drop = 0.048 mm "接触头圆心低于板底"
+  let mid = 5.4 mm
+  // 板底在 z = 0
+  sketch plan on xy {
+    outline = rect(105.8 mm, 62 mm, center: [0, 16 mm], corner: 9 mm) - rect(8 mm, 34 mm, center: [9 mm, -3 mm], corner: 1 mm)
+  }
+  plate = extrude(plan, thick)
+  // 转轴耳座，朝下，这样可以顶面朝下打印
+  sketch ear_plan on yz(44.9 mm) { ear = circle(d: 12 mm, center: [hinge_y, 0]) + rect(12 mm, 4 mm, center: [hinge_y, 2 mm]) }
+  ear_right = extrude(ear_plan, 8 mm)
+  sketch ear_plan_left on yz(-52.9 mm) { ear = circle(d: 12 mm, center: [hinge_y, 0]) + rect(12 mm, 4 mm, center: [hinge_y, 2 mm]) }
+  ear_left = extrude(ear_plan_left, 8 mm)
+  // 凸轮顶起来的圆头
+  sketch nose_plan on yz(12.9 mm) { nose = circle(r: nose_r, center: [cam_y, -cam_drop]) }
+  nose = extrude(nose_plan, 5 mm)
+  // 顶面磨平，圆头和耳座不高出板面
+  trim = cut(above: xy(thick))
+  // 舵机从上往下装的方槽
+  sketch servo_plan on xy(thick) {
+    outline = repeat(rect(servo.body_w + 2 * slot_gap, servo.body_l + 2 * slot_gap, corner: 0.8 mm), at: [[-span / 2, mid], [span / 2, mid]])
+  }
+  servo_slots = cut(servo_plan)
+  // 舵机 M2 螺丝
+  servo_screws = hole(plate.top, at: [[-span / 2, mid - servo.hole_gap / 2], [-span / 2, mid + servo.hole_gap / 2], [span / 2, mid - servo.hole_gap / 2], [span / 2, mid + servo.hole_gap / 2]], d: 2.3 mm)
+  // 罩子螺丝
+  cover_screws = hole(plate.top, at: [[-20 mm, 8 mm], [20 mm, 8 mm]], d: 3.3 mm)
+  // 减重和走线
+  sketch light on xy(thick) { outline = slot(from: [-16 mm, 32 mm], to: [16 mm, 32 mm], width: 12 mm) }
+  wire_window = cut(light)
+  // 转轴 M4 螺丝和内侧螺母
+  // why: 螺母槽开到顶面，免得上面剩一层打不出来的薄皮
+  // why: 只在两端耳座里开孔，不能横穿整块板，不然板会被挖薄一半
+  sketch bolt_plan on yz(53 mm) { hole = circle(d: 4.2 mm, center: [hinge_y, 0]) }
+  bolt_hole = cut(bolt_plan, depth: 10.5 mm)
+  sketch bolt_plan_left on yz(-42.5 mm) { hole = circle(d: 4.2 mm, center: [hinge_y, 0]) }
+  bolt_hole_left = cut(bolt_plan_left, depth: 10.5 mm)
+  sketch nut_plan on yz(48.2 mm) { nut = move(ngon(6, across: 7.3 mm), by: [hinge_y, 0]) + rect(7.3 mm, 6 mm, center: [hinge_y, 3 mm]) }
+  nut_pocket_right = cut(nut_plan, depth: 3.4 mm)
+  sketch nut_plan_left on yz(-44.8 mm) { nut = move(ngon(6, across: 7.3 mm), by: [hinge_y, 0]) + rect(7.3 mm, 6 mm, center: [hinge_y, 3 mm]) }
+  nut_pocket_left = cut(nut_plan_left, depth: 3.4 mm)
+  frame axis_left = place(origin: [-span / 2, 0, 0], z: [0, 0, 1], x: [0, -1, 0])
+  frame axis_right = place(origin: [span / 2, 0, 0], z: [0, 0, 1], x: [0, -1, 0])
+  frame servo_left = place(origin: [-span / 2, 0, thick], z: [0, 0, -1], x: [0, -1, 0])
+  frame servo_right = place(origin: [span / 2, 0, thick], z: [0, 0, -1], x: [0, -1, 0])
+  frame hinge = place(origin: [0, hinge_y, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame pivots = place(origin: [52.9 mm, hinge_y, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame pivots_left = place(origin: [-52.9 mm, hinge_y, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame nut_right = place(origin: [48.2 mm, hinge_y, 0], z: [-1, 0, 0], x: [0, 1, 0])
+  frame nut_left = place(origin: [-48.2 mm, hinge_y, 0], z: [1, 0, 0], x: [0, 1, 0])
+  frame follower = place(origin: [14.9 mm, cam_y, -cam_drop], z: [1, 0, 0], x: [0, 1, 0])
+  frame cover_seat = place(origin: [0, 0, thick], z: [0, 0, 1], x: [1, 0, 0])
+  frame cover_bolts = place(origin: [20 mm, 8 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame cover_bolts_left = place(origin: [-20 mm, 8 mm, 0], z: [0, 0, -1], x: [1, 0, 0])
+  frame print_bed = place(plate.top, at: [0, 0])
+}

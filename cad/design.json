@@ -1,0 +1,4 @@
+{"v":1,"createdOnFiles":{"v":1,"at":"2026-12-25T10:43:29Z"},"title":"五连杆写字机","units":"metric","couldInjure":false,"hideNote":true,"risks":[],"suggest":[
+{"title":"Build it","about":"打印、接线和组装的每一步"},
+{"title":"Check fits","about":"先试印孔、舵盘槽和转轴"},
+{"title":"Show wiring","about":"ESP32、电源和三个舵机怎么接"}]}
